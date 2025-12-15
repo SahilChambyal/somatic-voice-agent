@@ -1,0 +1,307 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { Orb } from "@/components/ui/orb";
+import { Button } from "@/components/ui/button";
+import { VoiceProvider, useVoice, VoiceReadyState } from "@humeai/voice-react";
+
+export default function HumeClient({ accessToken, systemPrompt }: { accessToken: string; systemPrompt?: string }) {
+  return (
+    <VoiceProvider>
+      <HumeClientContent accessToken={accessToken} initialSystemPrompt={systemPrompt} />
+    </VoiceProvider>
+  );
+}
+
+function HumeClientContent({ accessToken, initialSystemPrompt }: { accessToken: string; initialSystemPrompt?: string }) {
+  const { connect, disconnect, readyState, sendUserInput, messages } = useVoice();
+  const [inputValue, setInputValue] = useState("");
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  
+  // Configuration state
+  const [voice, setVoice] = useState("Kora");
+  const [model, setModel] = useState("GPT 5 Mini");
+  const [temperature, setTemperature] = useState(1);
+  const [systemPrompt, setSystemPrompt] = useState(initialSystemPrompt || "You are a somatic AI voice agent designed to calm a high-stress executive in real time");
+
+  const isCallActive = readyState === VoiceReadyState.OPEN;
+
+  // Find the latest user message
+  const lastUserMessage = messages
+    .filter((msg) => msg.type === "user_message")
+    .slice(-1)[0];
+
+  const handleStartCall = () => {
+    connect({
+      auth: { type: "accessToken", value: accessToken },
+      config: {
+        systemPrompt,
+      } as any,
+    })
+      .then(() => {
+        console.log("Connected");
+      })
+      .catch((e) => {
+        console.error("Failed to connect", e);
+      });
+  };
+
+  const handleEndCall = () => {
+    disconnect();
+  };
+
+  const handleSend = () => {
+    if (inputValue.trim()) {
+        sendUserInput(inputValue);
+        setInputValue("");
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-50 overflow-hidden relative">
+      {/* Sidebar Toggle */}
+      <div className="absolute top-4 right-4 z-50 flex gap-2">
+        <button
+            onClick={() => setIsSidebarOpen(!isSidebarOpen)}
+            className="rounded-full bg-white p-2 text-zinc-600 shadow-sm transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
+        >
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+        <Link
+          href="/"
+          className="rounded-full bg-white px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
+        >
+          Switch to chat mode
+        </Link>
+      </div>
+
+      {/* Configuration Sidebar */}
+      <div className={`absolute right-0 top-0 h-full w-80 bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 shadow-xl transform transition-transform duration-300 ease-in-out z-40 overflow-y-auto ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className="p-6 space-y-6 pt-20">
+            <div>
+                <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">EVI configurations</h3>
+                <div className="p-3 bg-zinc-50 dark:bg-zinc-800/50 rounded-lg border border-zinc-200 dark:border-zinc-800">
+                    <div className="text-xs text-zinc-400">Last saved 14 Dec 2025, 21:08</div>
+                </div>
+            </div>
+
+            <div>
+                <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">EVI version</h3>
+                <select className="w-full p-2 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm">
+                    <option>EVI 3</option>
+                    <option>EVI 2</option>
+                </select>
+                <p className="text-xs text-zinc-400 mt-1">Flagship expressive voice model with highest fidelity.</p>
+            </div>
+
+            <div>
+                <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">Voice</h3>
+                <div className="p-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800">
+                    <div className="flex items-center justify-between mb-2">
+                        <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-full bg-zinc-100 dark:bg-zinc-700 flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                            </div>
+                            <span className="font-medium">{voice}</span>
+                        </div>
+                    </div>
+                    <div className="flex gap-2">
+                        <button className="text-xs px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700">Change</button>
+                        <button className="text-xs px-3 py-1 rounded-full border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-700 text-red-500">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">Language model</h3>
+                <div className="flex items-center gap-2 p-2 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800">
+                    <span className="text-sm flex-1">{model}</span>
+                    <span className="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full">Priority</span>
+                </div>
+            </div>
+
+            <div>
+                <div className="flex justify-between mb-2">
+                    <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400">Temperature</h3>
+                    <span className="text-sm">{temperature}</span>
+                </div>
+                <input 
+                    type="range" 
+                    min="0" 
+                    max="2" 
+                    step="0.1" 
+                    value={temperature}
+                    onChange={(e) => setTemperature(parseFloat(e.target.value))}
+                    className="w-full accent-black dark:accent-white"
+                />
+            </div>
+
+            <div>
+                <h3 className="text-sm font-medium text-zinc-500 dark:text-zinc-400 mb-2">System prompt</h3>
+                <textarea 
+                    value={systemPrompt}
+                    onChange={(e) => setSystemPrompt(e.target.value)}
+                    className="w-full h-32 p-3 rounded-md border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm resize-none focus:outline-none focus:ring-2 focus:ring-zinc-500"
+                />
+            </div>
+        </div>
+      </div>
+
+      {/* Main Content Area */}
+      <div className={`flex-1 flex flex-col items-center justify-center transition-all duration-300 ${isSidebarOpen ? 'mr-80' : ''}`}>
+      {isCallActive ? (
+        <div className="flex h-full w-full flex-col items-center justify-between pt-8 pb-4">
+            <div className="flex-1 flex flex-col items-center justify-center w-full relative min-h-0 gap-4">
+                <div className="relative h-[200px] w-[200px] sm:h-[300px] sm:w-[300px] flex items-center justify-center">
+                    <Orb 
+                        colors={["#2563eb", "#2dd4bf"]} 
+                        agentState="listening" 
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                        <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium shadow-sm border border-zinc-200 dark:border-zinc-800">
+                            Talk to interrupt
+                        </div>
+                    </div>
+                </div>
+
+                {/* User Message Display */}
+                {lastUserMessage && (
+                    <div className="w-full max-w-2xl px-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div className="bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm max-h-[200px] overflow-y-auto">
+                            <div className="flex justify-between items-start mb-2">
+                                <span className="text-sm font-medium text-zinc-500">User</span>
+                                <span className="text-xs text-zinc-400">Just now</span>
+                            </div>
+                            <p className="text-lg mb-4">{lastUserMessage.message.content}</p>
+                            
+                            {/* Emotion Scores */}
+                            <div className="flex gap-4 border-t border-zinc-100 dark:border-zinc-800 pt-3">
+                                {lastUserMessage.models?.prosody?.scores ? (
+                                    Object.entries(lastUserMessage.models.prosody.scores)
+                                        .sort(([, a], [, b]) => (b as number) - (a as number))
+                                        .slice(0, 3)
+                                        .map(([emotion, score]) => (
+                                            <div key={emotion} className="flex flex-col gap-1">
+                                                <div className="flex justify-between text-xs">
+                                                    <span className="font-medium capitalize">{emotion}</span>
+                                                    <span className="text-zinc-400">{(score as number).toFixed(2)}</span>
+                                                </div>
+                                                <div className="h-1 w-24 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+                                                    <div 
+                                                        className="h-full bg-indigo-500/50 rounded-full" 
+                                                        style={{ width: `${(score as number) * 100}%` }}
+                                                    />
+                                                </div>
+                                            </div>
+                                        ))
+                                ) : (
+                                    <div className="text-xs text-zinc-400 italic">No emotion data available</div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            <div className="w-full max-w-2xl px-4 flex flex-col gap-4">
+                <p className="text-center text-sm text-zinc-400">In-development calls are 50% off.</p>
+                <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm">
+                    <input 
+                        type="text" 
+                        placeholder="Send a message to start the conversation"
+                        className="w-full bg-transparent border-none outline-none text-lg placeholder:text-zinc-400 mb-8 px-2"
+                        value={inputValue}
+                        onChange={(e) => setInputValue(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                                handleSend();
+                            }
+                        }}
+                    />
+                    <div className="flex items-center justify-between">
+                        <button 
+                            onClick={handleEndCall}
+                            className="flex items-center gap-2 text-red-500 hover:text-red-600 transition-colors px-2 font-medium"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
+                                <line x1="22" y1="2" x2="2" y2="22" />
+                            </svg>
+                            End call
+                        </button>
+                        <Button 
+                            onClick={handleSend}
+                            className="rounded-full px-4 bg-zinc-400/20 text-zinc-600 hover:bg-zinc-400/30 dark:bg-zinc-700/50 dark:text-zinc-300 dark:hover:bg-zinc-700 shadow-none border-none"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+                                <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v4"/>
+                            </svg>
+                            Send
+                        </Button>
+                    </div>
+                </div>
+            </div>
+        </div>
+      ) : (
+        <div className="flex flex-col items-center gap-8">
+            <div className="relative flex h-64 w-64 items-center justify-center">
+            {/* Abstract visualizer background */}
+            <div className={`absolute inset-0 rounded-full bg-gradient-to-tr from-blue-400 to-teal-300 opacity-80 blur-2xl transition-all duration-1000 ${readyState === VoiceReadyState.CONNECTING ? "scale-110 animate-pulse" : "scale-90"}`} />
+            
+            {/* Main circle */}
+            <div className="relative h-full w-full overflow-hidden rounded-full shadow-xl">
+                <Orb 
+                colors={["#2563eb", "#2dd4bf"]} 
+                agentState={readyState === VoiceReadyState.CONNECTING ? "thinking" : null} 
+                />
+                <div className="absolute inset-0 flex items-center justify-center">
+                <button
+                    onClick={handleStartCall}
+                    disabled={readyState === VoiceReadyState.CONNECTING}
+                    className="z-10 flex items-center gap-2 rounded-full bg-white/90 px-6 py-3 text-sm font-semibold text-black shadow-lg backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                    {readyState === VoiceReadyState.CONNECTING ? (
+                        <>
+                        <span className="relative flex h-3 w-3">
+                            <span className="animate-spin absolute inline-flex h-full w-full rounded-full border-2 border-blue-500 border-t-transparent"></span>
+                        </span>
+                        Connecting...
+                        </>
+                    ) : (
+                        <>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                        >
+                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                            <line x1="12" x2="12" y1="19" y2="22" />
+                        </svg>
+                        Call Agent
+                        </>
+                    )}
+                </button>
+                </div>
+            </div>
+            </div>
+
+            <p className="text-sm text-zinc-500 dark:text-zinc-400">
+            {readyState === VoiceReadyState.CONNECTING ? "Connecting..." : "Hume EVI"}
+            </p>
+        </div>
+      )}
+      </div>
+    </div>
+  );
+}
