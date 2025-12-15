@@ -28,23 +28,23 @@ export default function Home() {
   return (
     <WavyBackground
       className="max-w-6xl mx-auto"
-      containerClassName="min-h-screen"
+      containerClassName="h-screen pt-14"
       colors={["#2563eb", "#9333ea", "#2dd4bf", "#f472b6", "#22d3ee"]}
       waveOpacity={0.3}
       blur={15}
       speed="slow"
     >
-      <div className="flex flex-col items-center justify-center text-white pt-8">
+      <div className="flex flex-col items-center justify-center text-white px-4">
         {/* Centered Title */}
-        <div className="text-center mb-12">
-          <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-3">Somatic Voice Agents</h1>
-          <p className="text-zinc-300 text-base md:text-lg">
-            Hover over an agent to learn more. Click to start a conversation.
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-2 sm:mb-3">Somatic Voice Agents</h1>
+          <p className="text-zinc-300 text-sm sm:text-base md:text-lg px-4">
+            Tap an agent to start a conversation.
           </p>
         </div>
 
         {/* Orbs Container */}
-        <div className="flex items-center justify-center gap-16 md:gap-24">
+        <div className="flex items-center justify-center gap-8 sm:gap-16 md:gap-24">
           {agents.map((agent) => {
             const isHovered = hoveredAgent === agent.id;
 
@@ -55,9 +55,9 @@ export default function Home() {
                 onMouseEnter={() => setHoveredAgent(agent.id)}
                 onMouseLeave={() => setHoveredAgent(null)}
               >
-                {/* Hover Info Card */}
+                {/* Hover Info Card - hidden on mobile, shown on hover for desktop */}
                 <div
-                  className={`absolute -top-4 left-1/2 -translate-x-1/2 -translate-y-full w-64 p-4 rounded-2xl border border-zinc-700 bg-zinc-900/90 backdrop-blur-sm shadow-xl transition-all duration-300 pointer-events-none ${isHovered
+                  className={`hidden sm:block absolute -top-4 left-1/2 -translate-x-1/2 -translate-y-full w-56 md:w-64 p-3 md:p-4 rounded-2xl border border-zinc-700 bg-zinc-900/90 backdrop-blur-sm shadow-xl transition-all duration-300 pointer-events-none ${isHovered
                     ? "opacity-100 translate-y-[-100%] scale-100"
                     : "opacity-0 translate-y-[-80%] scale-95"
                     }`}
@@ -102,7 +102,7 @@ export default function Home() {
 
                     {/* Orb container */}
                     <div
-                      className={`relative h-40 w-40 md:h-52 md:w-52 overflow-hidden rounded-full shadow-xl transition-all duration-300 ${isHovered ? "scale-105" : "scale-100"
+                      className={`relative h-28 w-28 sm:h-40 sm:w-40 md:h-52 md:w-52 overflow-hidden rounded-full shadow-xl transition-all duration-300 ${isHovered ? "scale-105" : "scale-100"
                         }`}
                     >
                       <div className="absolute inset-1 rounded-full bg-zinc-800 shadow-[inset_0_2px_8px_rgba(0,0,0,0.5)]">
@@ -120,7 +120,7 @@ export default function Home() {
 
                 {/* Agent name below orb */}
                 <p
-                  className={`mt-4 text-sm font-medium transition-colors duration-300 ${isHovered ? "text-white" : "text-zinc-400"
+                  className={`mt-3 sm:mt-4 text-xs sm:text-sm font-medium transition-colors duration-300 ${isHovered ? "text-white" : "text-zinc-400"
                     }`}
                 >
                   {agent.name}

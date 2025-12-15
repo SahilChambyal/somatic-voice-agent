@@ -79,23 +79,23 @@ export default function ElevenLabsAgentPage() {
     }, [inputValue, isCallActive, conversation]);
 
     return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-50 overflow-hidden">
+        <div className="h-screen pt-14 flex flex-col items-center justify-center bg-black text-white overflow-hidden">
             {error && (
-                <div className="absolute top-20 left-4 z-40 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg text-sm border border-red-200 dark:border-red-800">
+                <div className="absolute top-20 left-4 z-40 bg-red-900/30 text-red-400 px-4 py-2 rounded-lg text-sm border border-red-800">
                     {error}
                 </div>
             )}
 
             {isCallActive ? (
-                <div className="flex h-full w-full flex-col items-center justify-between pt-12 pb-6">
+                <div className="flex h-full w-full flex-col items-center justify-between pt-4 sm:pt-12 pb-4 sm:pb-6 px-4">
                     <div className="flex-1 flex items-center justify-center w-full relative">
-                        <div className="relative h-[300px] w-[300px] sm:h-[400px] sm:w-[400px] flex items-center justify-center">
+                        <div className="relative h-[200px] w-[200px] sm:h-[300px] sm:w-[300px] md:h-[400px] md:w-[400px] flex items-center justify-center">
                             <Orb
                                 colors={["#9333ea", "#f472b6"]}
                                 agentState={getAgentState()}
                             />
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                                <div className="bg-white/90 dark:bg-zinc-900/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium shadow-sm border border-zinc-200 dark:border-zinc-800">
+                                <div className="bg-zinc-900/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium shadow-sm border border-zinc-700">
                                     {isSpeaking ? "Agent speaking..." : "Talk to interrupt"}
                                 </div>
                             </div>
@@ -104,7 +104,7 @@ export default function ElevenLabsAgentPage() {
 
                     <div className="w-full max-w-2xl px-4 flex flex-col gap-4">
                         <p className="text-center text-sm text-zinc-400">ElevenLabs Conversational AI</p>
-                        <div className="bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-4 shadow-sm">
+                        <div className="bg-zinc-900 rounded-3xl border border-zinc-700 p-4 shadow-sm">
                             <input
                                 type="text"
                                 placeholder="Send a message to start the conversation"
@@ -130,7 +130,7 @@ export default function ElevenLabsAgentPage() {
                                 </button>
                                 <Button
                                     onClick={handleSend}
-                                    className="rounded-full px-4 bg-zinc-400/20 text-zinc-600 hover:bg-zinc-400/30 dark:bg-zinc-700/50 dark:text-zinc-300 dark:hover:bg-zinc-700 shadow-none border-none"
+                                    className="rounded-full px-4 bg-zinc-700/50 text-zinc-300 hover:bg-zinc-700 shadow-none border-none"
                                 >
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
                                         <path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v4" />
@@ -142,8 +142,8 @@ export default function ElevenLabsAgentPage() {
                     </div>
                 </div>
             ) : (
-                <div className="flex flex-col items-center gap-8">
-                    <div className="relative flex h-64 w-64 items-center justify-center">
+                <div className="flex flex-col items-center gap-6 sm:gap-8 px-4">
+                    <div className="relative flex h-48 w-48 sm:h-64 sm:w-64 items-center justify-center">
                         {/* Abstract visualizer background - Different colors for ElevenLabs */}
                         <div className={`absolute inset-0 rounded-full bg-gradient-to-tr from-purple-400 to-pink-300 opacity-80 blur-2xl transition-all duration-1000 ${isConnecting ? "scale-110 animate-pulse" : "scale-90"}`} />
 
@@ -157,7 +157,7 @@ export default function ElevenLabsAgentPage() {
                                 <button
                                     onClick={handleStartCall}
                                     disabled={isConnecting}
-                                    className="z-10 flex items-center gap-2 rounded-full bg-white/90 px-6 py-3 text-sm font-semibold text-black shadow-lg backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    className="z-10 flex items-center gap-2 rounded-full bg-white/90 px-4 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-black shadow-lg backdrop-blur-sm transition-transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                     {isConnecting ? (
                                         <>
@@ -189,7 +189,7 @@ export default function ElevenLabsAgentPage() {
                         </div>
                     </div>
 
-                    <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                    <p className="text-sm text-zinc-400">
                         {isConnecting ? "Connecting..." : "ElevenLabs Conversational AI"}
                     </p>
                 </div>

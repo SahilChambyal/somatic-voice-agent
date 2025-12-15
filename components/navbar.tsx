@@ -46,7 +46,7 @@ export function Navbar() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${isActive
+                                className={`flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium transition-all ${isActive
                                     ? "bg-white/20 text-white"
                                     : "text-zinc-400 hover:bg-white/10 hover:text-white"
                                     }`}
