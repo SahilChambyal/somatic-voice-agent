@@ -13,7 +13,7 @@ export function Navbar() {
     const pathname = usePathname();
 
     return (
-        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-zinc-200 bg-white/80 backdrop-blur-md dark:border-zinc-800 dark:bg-black/80">
+        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/50 backdrop-blur-md">
             <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
                 {/* Logo */}
                 <Link href="/" className="flex items-center gap-2">
@@ -34,7 +34,7 @@ export function Navbar() {
                             <line x1="12" x2="12" y1="19" y2="22" />
                         </svg>
                     </div>
-                    <span className="font-semibold tracking-tight">Somatic</span>
+                    <span className="font-semibold tracking-tight text-white">Somatic</span>
                 </Link>
 
                 {/* Navigation Links */}
@@ -47,8 +47,8 @@ export function Navbar() {
                                 key={item.href}
                                 href={item.href}
                                 className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all ${isActive
-                                        ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
-                                        : "text-zinc-500 hover:bg-zinc-50 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+                                    ? "bg-white/20 text-white"
+                                    : "text-zinc-400 hover:bg-white/10 hover:text-white"
                                     }`}
                             >
                                 <Icon className="h-4 w-4" />
