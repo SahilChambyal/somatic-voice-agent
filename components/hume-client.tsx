@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Link from "next/link";
+import { useState } from "react";
 import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
 import { VoiceProvider, useVoice, VoiceReadyState } from "@humeai/voice-react";
@@ -58,7 +57,7 @@ function HumeClientContent({ accessToken, initialSystemPrompt }: { accessToken: 
     return (
         <div className="flex min-h-screen bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-50 overflow-hidden relative">
             {/* Sidebar Toggle */}
-            <div className="absolute top-4 right-4 z-50 flex gap-2">
+            <div className="absolute top-4 right-4 z-40">
                 <button
                     onClick={() => setIsSidebarOpen(!isSidebarOpen)}
                     className="rounded-full bg-white p-2 text-zinc-600 shadow-sm transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
@@ -68,12 +67,6 @@ function HumeClientContent({ accessToken, initialSystemPrompt }: { accessToken: 
                         <circle cx="12" cy="12" r="3" />
                     </svg>
                 </button>
-                <Link
-                    href="/"
-                    className="rounded-full bg-white px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
-                >
-                    Switch to chat mode
-                </Link>
             </div>
 
             {/* Configuration Sidebar */}

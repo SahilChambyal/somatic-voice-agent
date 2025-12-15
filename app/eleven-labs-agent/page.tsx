@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useCallback } from "react";
-import Link from "next/link";
 import { useConversation } from "@elevenlabs/react";
 import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
@@ -81,17 +80,8 @@ export default function ElevenLabsAgentPage() {
 
     return (
         <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 text-zinc-900 dark:bg-black dark:text-zinc-50 overflow-hidden">
-            <div className="absolute top-4 right-4 z-50">
-                <Link
-                    href="/"
-                    className="rounded-full bg-white px-4 py-2 text-sm font-medium shadow-sm transition-colors hover:bg-zinc-100 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800"
-                >
-                    Switch to chat mode
-                </Link>
-            </div>
-
             {error && (
-                <div className="absolute top-4 left-4 z-50 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg text-sm border border-red-200 dark:border-red-800">
+                <div className="absolute top-20 left-4 z-40 bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 px-4 py-2 rounded-lg text-sm border border-red-200 dark:border-red-800">
                     {error}
                 </div>
             )}
