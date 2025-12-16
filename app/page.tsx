@@ -20,6 +20,13 @@ const agents = [
     href: "/eleven-labs-agent",
     colors: ["#9333ea", "#f472b6"] as [string, string],
   },
+  {
+    id: "sesame",
+    name: "Sesame AI",
+    description: "Natural AI companions with voice presence. Choose between Maya or Miles for lifelike conversations.",
+    href: "/sesame-agent",
+    colors: ["#f97316", "#fbbf24"] as [string, string],
+  },
 ];
 
 export default function Home() {
