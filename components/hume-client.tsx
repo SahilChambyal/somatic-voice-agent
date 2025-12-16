@@ -5,15 +5,15 @@ import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
 import { VoiceProvider, useVoice, VoiceReadyState } from "@humeai/voice-react";
 
-export default function HumeClient({ accessToken, systemPrompt }: { accessToken: string; systemPrompt?: string }) {
+export default function HumeClient({ accessToken, systemPrompt, configId }: { accessToken: string; systemPrompt?: string; configId?: string }) {
     return (
         <VoiceProvider>
-            <HumeClientContent accessToken={accessToken} initialSystemPrompt={systemPrompt} />
+            <HumeClientContent accessToken={accessToken} initialSystemPrompt={systemPrompt} configId={configId} />
         </VoiceProvider>
     );
 }
 
-function HumeClientContent({ accessToken, initialSystemPrompt }: { accessToken: string; initialSystemPrompt?: string }) {
+function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { accessToken: string; initialSystemPrompt?: string; configId?: string }) {
     const { connect, disconnect, readyState, sendUserInput, messages } = useVoice();
     const [inputValue, setInputValue] = useState("");
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -34,9 +34,10 @@ function HumeClientContent({ accessToken, initialSystemPrompt }: { accessToken: 
     const handleStartCall = () => {
         connect({
             auth: { type: "accessToken", value: accessToken },
+            ...(configId && { configId }),
         })
             .then(() => {
-                console.log("Connected");
+                console.log("Connected with config:", configId || "default");
             })
             .catch((e) => {
                 console.error("Failed to connect", e);

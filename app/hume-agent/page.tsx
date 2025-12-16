@@ -22,6 +22,7 @@ export default async function HumeAgentPage() {
   }
 
   const systemPrompt = process.env.HUME_SYSTEM_PROMPT;
+  const configId = process.env.HUME_CONFIG_ID;
 
-  return <HumeClient accessToken={accessToken} systemPrompt={systemPrompt} />;
+  return <HumeClient accessToken={accessToken} systemPrompt={systemPrompt} configId={configId} />;
 }

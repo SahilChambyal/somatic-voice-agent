@@ -87,9 +87,10 @@ export default function ElevenLabsAgentPage() {
             )}
 
             {isCallActive ? (
-                <div className="flex h-full w-full flex-col items-center justify-between pt-4 sm:pt-12 pb-4 sm:pb-6 px-4">
-                    <div className="flex-1 flex items-center justify-center w-full relative">
-                        <div className="relative h-[200px] w-[200px] sm:h-[300px] sm:w-[300px] md:h-[400px] md:w-[400px] flex items-center justify-center">
+                <div className="flex w-full flex-col items-center justify-between pt-4 sm:pt-8 pb-4 px-4" style={{ height: 'calc(100dvh - 3.5rem)', paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+                    {/* Orb container - takes remaining space but can shrink */}
+                    <div className="flex-1 flex items-center justify-center w-full relative min-h-0">
+                        <div className="relative h-[180px] w-[180px] sm:h-[280px] sm:w-[280px] md:h-[350px] md:w-[350px] flex items-center justify-center">
                             <Orb
                                 colors={["#9333ea", "#f472b6"]}
                                 agentState={getAgentState()}
@@ -102,13 +103,14 @@ export default function ElevenLabsAgentPage() {
                         </div>
                     </div>
 
-                    <div className="w-full max-w-2xl px-4 flex flex-col gap-4">
+                    {/* Controls container - never shrinks, always visible */}
+                    <div className="w-full max-w-2xl flex flex-col gap-3 flex-shrink-0">
                         <p className="text-center text-sm text-zinc-400">ElevenLabs Conversational AI</p>
-                        <div className="bg-zinc-900 rounded-3xl border border-zinc-700 p-4 shadow-sm">
+                        <div className="bg-zinc-900 rounded-3xl border border-zinc-700 p-3 sm:p-4 shadow-sm">
                             <input
                                 type="text"
-                                placeholder="Send a message to start the conversation"
-                                className="w-full bg-transparent border-none outline-none text-lg placeholder:text-zinc-400 mb-8 px-2"
+                                placeholder="Send a message..."
+                                className="w-full bg-transparent border-none outline-none text-base sm:text-lg placeholder:text-zinc-400 mb-4 sm:mb-6 px-2"
                                 value={inputValue}
                                 onChange={(e) => setInputValue(e.target.value)}
                                 onKeyDown={(e) => {
@@ -120,9 +122,9 @@ export default function ElevenLabsAgentPage() {
                             <div className="flex items-center justify-between">
                                 <button
                                     onClick={handleEndCall}
-                                    className="flex items-center gap-2 text-red-500 hover:text-red-600 transition-colors px-2 font-medium"
+                                    className="flex items-center gap-2 text-red-500 hover:text-red-600 transition-colors px-2 font-medium text-sm sm:text-base"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                         <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91" />
                                         <line x1="22" y1="2" x2="2" y2="22" />
                                     </svg>
@@ -130,9 +132,9 @@ export default function ElevenLabsAgentPage() {
                                 </button>
                                 <Button
                                     onClick={handleSend}
-                                    className="rounded-full px-4 bg-zinc-700/50 text-zinc-300 hover:bg-zinc-700 shadow-none border-none"
+                                    className="rounded-full px-4 bg-zinc-700/50 text-zinc-300 hover:bg-zinc-700 shadow-none border-none text-sm sm:text-base"
                                 >
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mr-2">
                                         <path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v4" />
                                     </svg>
                                     Send
