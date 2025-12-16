@@ -353,7 +353,7 @@ export default function SesameClient() {
         <div className="h-screen pt-14 flex flex-col items-center justify-center bg-black text-white overflow-hidden relative">
             {/* 3D Spline Background */}
             <Spotlight className="-top-40 left-0 md:left-60 md:-top-20" size={400} />
-            <div className="absolute inset-0 z-0">
+            <div className="absolute inset-0 z-0 hidden md:block">
                 <div className="absolute right-0 top-0 w-1/2 h-full">
                     <SplineScene
                         scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
