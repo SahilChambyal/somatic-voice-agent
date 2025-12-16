@@ -21,6 +21,7 @@ type OrbProps = {
   getInputVolume?: () => number
   getOutputVolume?: () => number
   className?: string
+  paused?: boolean
 }
 
 export function Orb({
@@ -37,11 +38,13 @@ export function Orb({
   getInputVolume,
   getOutputVolume,
   className,
+  paused = false,
 }: OrbProps) {
   return (
     <div className={className ?? "relative h-full w-full"}>
       <Canvas
         resize={{ debounce: resizeDebounce }}
+        frameloop={paused ? "demand" : "always"}
         gl={{
           alpha: true,
           antialias: true,
@@ -60,6 +63,7 @@ export function Orb({
           outputVolumeRef={outputVolumeRef}
           getInputVolume={getInputVolume}
           getOutputVolume={getOutputVolume}
+          paused={paused}
         />
       </Canvas>
     </div>
@@ -78,6 +82,7 @@ function Scene({
   outputVolumeRef,
   getInputVolume,
   getOutputVolume,
+  paused,
 }: {
   colors: [string, string]
   colorsRef?: React.RefObject<[string, string]>
@@ -90,6 +95,7 @@ function Scene({
   outputVolumeRef?: React.RefObject<number>
   getInputVolume?: () => number
   getOutputVolume?: () => number
+  paused?: boolean
 }) {
   const { gl } = useThree()
   const circleRef =
@@ -162,6 +168,9 @@ function Scene({
   }, [])
 
   useFrame((_, delta: number) => {
+    // Skip animation updates when paused to reduce GPU usage
+    if (paused) return
+
     const mat = circleRef.current?.material
     if (!mat) return
     const live = colorsRef?.current

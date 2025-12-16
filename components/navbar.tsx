@@ -2,15 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useAuth } from "@/lib/auth-context";
 
 const navItems = [
     { href: "/", label: "Home", icon: HomeIcon },
     { href: "/hume-agent", label: "Hume EVI", icon: MicIcon },
     { href: "/eleven-labs-agent", label: "ElevenLabs", icon: WaveIcon },
+    { href: "/sesame-agent", label: "Sesame", icon: SparkleIcon },
 ];
 
 export function Navbar() {
     const pathname = usePathname();
+    const { logout } = useAuth();
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/50 backdrop-blur-md">
@@ -56,6 +59,16 @@ export function Navbar() {
                             </Link>
                         );
                     })}
+
+                    {/* Logout Button */}
+                    <button
+                        onClick={logout}
+                        className="flex items-center gap-1.5 sm:gap-2 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-zinc-400 hover:bg-red-500/20 hover:text-red-400 transition-all ml-2"
+                        title="Sign out"
+                    >
+                        <LogOutIcon className="h-4 w-4" />
+                        <span className="hidden sm:inline">Sign out</span>
+                    </button>
                 </div>
             </div>
         </nav>
@@ -120,3 +133,40 @@ function WaveIcon({ className }: { className?: string }) {
         </svg>
     );
 }
+
+function SparkleIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+        </svg>
+    );
+}
+
+function LogOutIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" x2="9" y1="12" y2="12" />
+        </svg>
+    );
+}
+

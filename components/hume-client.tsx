@@ -155,7 +155,7 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
                                 />
                                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                     <div className="bg-zinc-900/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium shadow-sm border border-zinc-700">
-                                        Talk to interrupt
+                                        Listening...
                                     </div>
                                 </div>
                             </div>
