@@ -33,12 +33,11 @@ export default function SesameClient() {
     const [error, setError] = useState<string | null>(null);
     const [inputValue, setInputValue] = useState("");
 
-    const proxySessionIdRef = useRef<string | null>(null);
     const sesameSessionIdRef = useRef<string | null>(null);
+    const wsRef = useRef<WebSocket | null>(null);
     const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
     const localStreamRef = useRef<MediaStream | null>(null);
     const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
-    const pollingIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const iceCandidatesQueueRef = useRef<RTCIceCandidateInit[]>([]);
     const characterRef = useRef<Character>(character);
     const isConnectedRef = useRef(false);
@@ -52,26 +51,10 @@ export default function SesameClient() {
         return "listening" as const;
     };
 
-    const sendToProxy = useCallback(async (message: object) => {
-        if (!proxySessionIdRef.current) return false;
-        try {
-            const response = await fetch('/api/sesame/proxy', {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    sessionId: proxySessionIdRef.current,
-                    message: JSON.stringify(message),
-                }),
-            });
-            return response.ok;
-        } catch (e) {
-            console.error("Failed to send to proxy:", e);
+    const sendMessage = useCallback((type: string, content: unknown = null, includeRequestId = true) => {
+        if (!sesameSessionIdRef.current || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
             return false;
         }
-    }, []);
-
-    const sendMessage = useCallback((type: string, content: unknown = null, includeRequestId = true) => {
-        if (!sesameSessionIdRef.current) return false;
         const message: Record<string, unknown> = {
             type,
             session_id: sesameSessionIdRef.current,
@@ -82,9 +65,9 @@ export default function SesameClient() {
             message.request_id = generateUUID();
         }
         console.log("Sending:", type);
-        sendToProxy(message);
+        wsRef.current.send(JSON.stringify(message));
         return true;
-    }, [sendToProxy]);
+    }, []);
 
     const setupPeerConnection = useCallback((iceServers: IceServer[]) => {
         console.log("Setting up peer connection with ICE servers");
@@ -152,7 +135,6 @@ export default function SesameClient() {
                 case "initialize":
                     sesameSessionIdRef.current = data.session_id;
                     console.log("Session initialized:", sesameSessionIdRef.current);
-                    // WebRTC mode - just wait for webrtc_config, no call_connect needed
                     break;
 
                 case "webrtc_config":
@@ -165,7 +147,6 @@ export default function SesameClient() {
                             });
                             await pc.setLocalDescription(offer);
 
-                            // Send call_connect with embedded WebRTC offer (matches real Sesame app)
                             sendMessage("call_connect", {
                                 sample_rate: 48000,
                                 audio_codec: "none",
@@ -201,7 +182,6 @@ export default function SesameClient() {
                     break;
 
                 case "call_connect_response":
-                    // This contains the WebRTC answer SDP
                     if (peerConnectionRef.current && data.content?.webrtc_answer_sdp) {
                         try {
                             await peerConnectionRef.current.setRemoteDescription(
@@ -222,7 +202,6 @@ export default function SesameClient() {
                     break;
 
                 case "webrtc_answer":
-                    // Fallback handler for separate webrtc_answer message
                     if (peerConnectionRef.current && data.content) {
                         try {
                             await peerConnectionRef.current.setRemoteDescription(
@@ -275,9 +254,9 @@ export default function SesameClient() {
     }, [setupPeerConnection, sendMessage]);
 
     const cleanup = useCallback(() => {
-        if (pollingIntervalRef.current) {
-            clearInterval(pollingIntervalRef.current);
-            pollingIntervalRef.current = null;
+        if (wsRef.current) {
+            wsRef.current.close();
+            wsRef.current = null;
         }
         if (peerConnectionRef.current) {
             peerConnectionRef.current.close();
@@ -290,10 +269,6 @@ export default function SesameClient() {
         if (remoteAudioRef.current) {
             remoteAudioRef.current.srcObject = null;
         }
-        if (proxySessionIdRef.current) {
-            fetch(`/api/sesame/proxy?sessionId=${proxySessionIdRef.current}`, { method: 'DELETE' });
-            proxySessionIdRef.current = null;
-        }
         sesameSessionIdRef.current = null;
         iceCandidatesQueueRef.current = [];
         setIsConnected(false);
@@ -305,51 +280,51 @@ export default function SesameClient() {
         setError(null);
 
         try {
+            // Get microphone access
             const stream = await navigator.mediaDevices.getUserMedia({
                 audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
             });
             localStreamRef.current = stream;
 
+            // Get auth token from our API
             const authResponse = await fetch("/api/sesame/auth");
             const authData = await authResponse.json();
             if (!authData.success) {
                 throw new Error(authData.error || "Failed to authenticate");
             }
 
-            const proxyResponse = await fetch('/api/sesame/proxy', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ idToken: authData.idToken, character: characterRef.current }),
-            });
-            const proxyData = await proxyResponse.json();
+            const idToken = authData.idToken;
+            const userContext = encodeURIComponent(JSON.stringify({
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+            }));
 
-            if (!proxyData.success) {
-                throw new Error(proxyData.error || "Failed to connect to Sesame");
-            }
+            // Connect directly to Sesame WebSocket
+            const wsUrl = `wss://sesameai.app/agent-service-0/v1/connect?id_token=${idToken}&client_name=Consumer-Web-App&usercontext=${userContext}&character=${characterRef.current}`;
 
-            proxySessionIdRef.current = proxyData.sessionId;
-            console.log("Proxy session created:", proxyData.sessionId);
+            console.log("Connecting to Sesame WebSocket...");
+            const ws = new WebSocket(wsUrl);
+            wsRef.current = ws;
 
-            const poll = async () => {
-                if (!proxySessionIdRef.current) return;
-                try {
-                    const response = await fetch(`/api/sesame/proxy?sessionId=${proxySessionIdRef.current}`);
-                    const data = await response.json();
-                    if (data.success && data.messages) {
-                        for (const msg of data.messages) {
-                            await handleSesameMessage(msg);
-                        }
-                    }
-                    if (!data.isConnected && isConnectedRef.current) {
-                        console.log("Proxy connection lost");
-                        cleanup();
-                    }
-                } catch (e) {
-                    console.error("Polling error:", e);
-                }
+            ws.onopen = () => {
+                console.log("WebSocket connected to Sesame");
             };
 
-            pollingIntervalRef.current = setInterval(poll, 100);
+            ws.onmessage = (event) => {
+                handleSesameMessage(event.data);
+            };
+
+            ws.onerror = (event) => {
+                console.error("WebSocket error:", event);
+                setError("WebSocket connection failed");
+                setIsConnecting(false);
+            };
+
+            ws.onclose = (event) => {
+                console.log("WebSocket closed:", event.code, event.reason);
+                if (isConnectedRef.current) {
+                    cleanup();
+                }
+            };
 
         } catch (err) {
             console.error("Failed to start call:", err);
