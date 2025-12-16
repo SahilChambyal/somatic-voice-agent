@@ -3,6 +3,8 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
+import { SplineScene } from "@/components/ui/splite";
+import { Spotlight } from "@/components/ui/spotlight";
 
 type Character = "Miles" | "Maya";
 
@@ -348,7 +350,18 @@ export default function SesameClient() {
     const colors = characterColors[character];
 
     return (
-        <div className="h-screen pt-14 flex flex-col items-center justify-center bg-black text-white overflow-hidden">
+        <div className="h-screen pt-14 flex flex-col items-center justify-center bg-black text-white overflow-hidden relative">
+            {/* 3D Spline Background */}
+            <Spotlight className="-top-40 left-0 md:left-60 md:-top-20" size={400} />
+            <div className="absolute inset-0 z-0">
+                <div className="absolute right-0 top-0 w-1/2 h-full">
+                    <SplineScene
+                        scene="https://prod.spline.design/kZDDjO5HuC9GJUM2/scene.splinecode"
+                        className="w-full h-full"
+                    />
+                </div>
+            </div>
+
             {error && (
                 <div className="absolute top-20 left-4 z-40 bg-red-900/30 text-red-400 px-4 py-2 rounded-lg text-sm border border-red-800">
                     {error}
