@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
 import { VoiceProvider, useVoice, VoiceReadyState } from "@humeai/voice-react";
 import { SplineScene } from "@/components/ui/splite";
 import { Spotlight } from "@/components/ui/spotlight";
+import { useVolume } from "@/lib/volume-context";
 
 export default function HumeClient({ accessToken, systemPrompt, configId }: { accessToken: string; systemPrompt?: string; configId?: string }) {
     return (
@@ -16,7 +17,7 @@ export default function HumeClient({ accessToken, systemPrompt, configId }: { ac
 }
 
 function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { accessToken: string; initialSystemPrompt?: string; configId?: string }) {
-    const { connect, disconnect, readyState, sendUserInput, messages } = useVoice();
+    const { connect, disconnect, readyState, sendUserInput, messages, setVolume: setVoiceVolume } = useVoice();
     const [inputValue, setInputValue] = useState("");
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
@@ -26,7 +27,18 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
     const [temperature, setTemperature] = useState(1);
     const [systemPrompt, setSystemPrompt] = useState(initialSystemPrompt || "You are a somatic AI voice agent designed to calm a high-stress executive in real time");
 
+    // Volume control
+    const { volume, isMuted } = useVolume();
+
     const isCallActive = readyState === VoiceReadyState.OPEN;
+
+    // Apply volume changes to the Hume voice
+    useEffect(() => {
+        if (isCallActive && setVoiceVolume) {
+            const effectiveVolume = isMuted ? 0 : volume;
+            setVoiceVolume(effectiveVolume);
+        }
+    }, [volume, isMuted, isCallActive, setVoiceVolume]);
 
     // Find the latest user message
     const lastUserMessage = messages

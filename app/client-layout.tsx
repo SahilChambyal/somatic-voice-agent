@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthProvider } from "@/lib/auth-context";
+import { VolumeProvider } from "@/lib/volume-context";
 import { AuthGuard } from "@/components/auth-guard";
 import { Navbar } from "@/components/navbar";
 import { useAuth } from "@/lib/auth-context";
@@ -21,9 +22,11 @@ function AppContent({ children }: { children: React.ReactNode }) {
 export function ClientLayout({ children }: { children: React.ReactNode }) {
     return (
         <AuthProvider>
-            <AuthGuard>
-                <AppContent>{children}</AppContent>
-            </AuthGuard>
+            <VolumeProvider>
+                <AuthGuard>
+                    <AppContent>{children}</AppContent>
+                </AuthGuard>
+            </VolumeProvider>
         </AuthProvider>
     );
 }

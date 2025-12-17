@@ -1,8 +1,10 @@
 "use client";
 
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useVolume } from "@/lib/volume-context";
 
 const navItems = [
     { href: "/", label: "Home", icon: HomeIcon },
@@ -14,6 +16,28 @@ const navItems = [
 export function Navbar() {
     const pathname = usePathname();
     const { logout } = useAuth();
+    const { volume, setVolume, isMuted, toggleMute } = useVolume();
+    const [showVolumeSlider, setShowVolumeSlider] = useState(false);
+    const volumeRef = useRef<HTMLDivElement>(null);
+
+    // Close volume slider when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (volumeRef.current && !volumeRef.current.contains(event.target as Node)) {
+                setShowVolumeSlider(false);
+            }
+        };
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => document.removeEventListener("mousedown", handleClickOutside);
+    }, []);
+
+    const getVolumeIcon = () => {
+        if (isMuted || volume === 0) return VolumeOffIcon;
+        if (volume < 0.5) return VolumeLowIcon;
+        return VolumeHighIcon;
+    };
+
+    const VolumeIcon = getVolumeIcon();
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/50 backdrop-blur-md">
@@ -60,6 +84,54 @@ export function Navbar() {
                         );
                     })}
 
+                    {/* Volume Control */}
+                    <div ref={volumeRef} className="relative ml-2">
+                        <button
+                            onClick={() => setShowVolumeSlider(!showVolumeSlider)}
+                            onDoubleClick={toggleMute}
+                            className="flex items-center justify-center rounded-full p-2 text-zinc-400 hover:bg-white/10 hover:text-white transition-all"
+                            title={isMuted ? "Unmute" : "Adjust volume (double-click to mute)"}
+                        >
+                            <VolumeIcon className="h-4 w-4" />
+                        </button>
+
+                        {/* Volume Slider Popup */}
+                        {showVolumeSlider && (
+                            <div className="absolute top-full right-0 mt-2 p-3 rounded-xl bg-zinc-900/95 border border-zinc-700 backdrop-blur-md shadow-xl min-w-[180px]">
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        onClick={toggleMute}
+                                        className="text-zinc-400 hover:text-white transition-colors"
+                                        title={isMuted ? "Unmute" : "Mute"}
+                                    >
+                                        <VolumeIcon className="h-4 w-4" />
+                                    </button>
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="1"
+                                        step="0.01"
+                                        value={isMuted ? 0 : volume}
+                                        onChange={(e) => setVolume(parseFloat(e.target.value))}
+                                        className="flex-1 h-1.5 bg-zinc-700 rounded-full appearance-none cursor-pointer accent-white
+                                            [&::-webkit-slider-thumb]:appearance-none
+                                            [&::-webkit-slider-thumb]:w-3.5
+                                            [&::-webkit-slider-thumb]:h-3.5
+                                            [&::-webkit-slider-thumb]:rounded-full
+                                            [&::-webkit-slider-thumb]:bg-white
+                                            [&::-webkit-slider-thumb]:shadow-md
+                                            [&::-webkit-slider-thumb]:cursor-pointer
+                                            [&::-webkit-slider-thumb]:transition-transform
+                                            [&::-webkit-slider-thumb]:hover:scale-110"
+                                    />
+                                    <span className="text-xs text-zinc-400 w-8 text-right">
+                                        {isMuted ? "0" : Math.round(volume * 100)}%
+                                    </span>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
                     {/* Logout Button */}
                     <button
                         onClick={logout}
@@ -72,6 +144,62 @@ export function Navbar() {
                 </div>
             </div>
         </nav>
+    );
+}
+
+function VolumeHighIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+            <path d="M16 9a5 5 0 0 1 0 6" />
+            <path d="M19.364 18.364a9 9 0 0 0 0-12.728" />
+        </svg>
+    );
+}
+
+function VolumeLowIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+            <path d="M16 9a5 5 0 0 1 0 6" />
+        </svg>
+    );
+}
+
+function VolumeOffIcon({ className }: { className?: string }) {
+    return (
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className={className}
+        >
+            <path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" />
+            <line x1="22" x2="16" y1="9" y2="15" />
+            <line x1="16" x2="22" y1="9" y2="15" />
+        </svg>
     );
 }
 

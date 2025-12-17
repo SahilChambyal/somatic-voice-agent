@@ -5,6 +5,7 @@ import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
 import { SplineScene } from "@/components/ui/splite";
 import { Spotlight } from "@/components/ui/spotlight";
+import { useVolume } from "@/lib/volume-context";
 
 type Character = "Miles" | "Maya";
 
@@ -35,6 +36,9 @@ export default function SesameClient() {
     const [error, setError] = useState<string | null>(null);
     const [inputValue, setInputValue] = useState("");
 
+    // Volume control
+    const { volume, isMuted } = useVolume();
+
     const sesameSessionIdRef = useRef<string | null>(null);
     const wsRef = useRef<WebSocket | null>(null);
     const peerConnectionRef = useRef<RTCPeerConnection | null>(null);
@@ -46,6 +50,13 @@ export default function SesameClient() {
 
     useEffect(() => { characterRef.current = character; }, [character]);
     useEffect(() => { isConnectedRef.current = isConnected; }, [isConnected]);
+
+    // Apply volume changes to audio element
+    useEffect(() => {
+        if (remoteAudioRef.current) {
+            remoteAudioRef.current.volume = isMuted ? 0 : volume;
+        }
+    }, [volume, isMuted]);
 
     const getAgentState = () => {
         if (!isConnected) return null;
@@ -91,6 +102,8 @@ export default function SesameClient() {
                     remoteAudioRef.current = new Audio();
                     remoteAudioRef.current.autoplay = true;
                 }
+                // Apply current volume setting
+                remoteAudioRef.current.volume = isMuted ? 0 : volume;
                 remoteAudioRef.current.srcObject = event.streams[0];
                 event.track.onunmute = () => setIsSpeaking(true);
                 event.track.onmute = () => setIsSpeaking(false);

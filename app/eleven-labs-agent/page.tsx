@@ -1,16 +1,20 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useConversation } from "@elevenlabs/react";
 import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
 import { SplineScene } from "@/components/ui/splite";
 import { Spotlight } from "@/components/ui/spotlight";
+import { useVolume } from "@/lib/volume-context";
 
 export default function ElevenLabsAgentPage() {
     const [inputValue, setInputValue] = useState("");
     const [isConnecting, setIsConnecting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    // Volume control
+    const { volume, isMuted } = useVolume();
 
     const conversation = useConversation({
         onConnect: () => {
@@ -33,6 +37,14 @@ export default function ElevenLabsAgentPage() {
 
     const isCallActive = conversation.status === "connected";
     const isSpeaking = conversation.isSpeaking;
+
+    // Apply volume changes to the conversation
+    useEffect(() => {
+        if (isCallActive && conversation.setVolume) {
+            const effectiveVolume = isMuted ? 0 : volume;
+            conversation.setVolume({ volume: effectiveVolume });
+        }
+    }, [volume, isMuted, isCallActive, conversation]);
 
     const getAgentState = () => {
         if (!isCallActive) return null;
