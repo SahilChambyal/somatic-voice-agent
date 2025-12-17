@@ -140,3 +140,18 @@
 .pb-safe {
   padding-bottom: env(safe-area-inset-bottom, 16px);
 }
+
+/* Ripple page transition animation */
+@keyframes ripple-expand {
+  0% {
+    transform: scale(0);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-ripple-expand {
+  animation: ripple-expand 0.6s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+}

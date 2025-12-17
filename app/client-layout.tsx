@@ -2,6 +2,7 @@
 
 import { AuthProvider } from "@/lib/auth-context";
 import { VolumeProvider } from "@/lib/volume-context";
+import { PageTransitionProvider } from "@/lib/page-transition";
 import { AuthGuard } from "@/components/auth-guard";
 import { Navbar } from "@/components/navbar";
 import { useAuth } from "@/lib/auth-context";
@@ -23,10 +24,13 @@ export function ClientLayout({ children }: { children: React.ReactNode }) {
     return (
         <AuthProvider>
             <VolumeProvider>
-                <AuthGuard>
-                    <AppContent>{children}</AppContent>
-                </AuthGuard>
+                <PageTransitionProvider>
+                    <AuthGuard>
+                        <AppContent>{children}</AppContent>
+                    </AuthGuard>
+                </PageTransitionProvider>
             </VolumeProvider>
         </AuthProvider>
     );
 }
+

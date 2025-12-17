@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { Orb } from "@/components/ui/orb";
 import { WavyBackground } from "@/components/ui/wavy-background";
+import { usePageTransition } from "@/lib/page-transition";
 
 const agents = [
   {
@@ -31,6 +31,17 @@ const agents = [
 
 export default function Home() {
   const [hoveredAgent, setHoveredAgent] = useState<string | null>(null);
+  const { startTransition } = usePageTransition();
+
+  const handleAgentClick = (e: React.MouseEvent, agent: typeof agents[0]) => {
+    e.preventDefault();
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+
+    // Use black color for the transition
+    startTransition(agent.href, { x, y }, "#000000");
+  };
 
   return (
     <WavyBackground
@@ -95,8 +106,11 @@ export default function Home() {
                   </div>
                 </div>
 
-                {/* Orb with glow effect */}
-                <Link href={agent.href} className="block group">
+                {/* Orb with glow effect - now uses click handler instead of Link */}
+                <button
+                  onClick={(e) => handleAgentClick(e, agent)}
+                  className="block group cursor-pointer"
+                >
                   <div className="relative">
                     {/* Glow effect on hover */}
                     <div
@@ -123,7 +137,7 @@ export default function Home() {
                       </div>
                     </div>
                   </div>
-                </Link>
+                </button>
 
                 {/* Agent name below orb */}
                 <p
@@ -140,3 +154,4 @@ export default function Home() {
     </WavyBackground>
   );
 }
+

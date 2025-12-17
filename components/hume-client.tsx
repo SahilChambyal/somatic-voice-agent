@@ -172,9 +172,42 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
             {/* Main Content Area */}
             <div className={`flex-1 flex flex-col items-center justify-center transition-all duration-300 ${isSidebarOpen ? 'mr-80' : ''}`}>
                 {isCallActive ? (
-                    <div className="relative w-full flex-1 flex flex-col">
-                        {/* Orb and message container - centered with bottom padding for fixed controls */}
-                        <div className="flex-1 flex flex-col items-center justify-center w-full pb-52 gap-4">
+                    <div className="relative w-full flex-1 flex">
+                        {/* Left side - User message and scores */}
+                        <div className="absolute left-4 sm:left-8 md:left-16 lg:left-24 top-20 sm:top-24 max-w-[40%] lg:max-w-md z-10">
+                            {lastUserMessage && (
+                                <div className="animate-in fade-in slide-in-from-left-4 duration-500">
+                                    {/* User's spoken text */}
+                                    <p className="text-2xl sm:text-3xl md:text-4xl text-white/90 font-light leading-relaxed mb-6">
+                                        "{lastUserMessage.message.content}"
+                                    </p>
+
+                                    {/* Emotion Scores - directly below text */}
+                                    {lastUserMessage.models?.prosody?.scores && (
+                                        <div className="flex flex-wrap gap-x-6 gap-y-3">
+                                            {Object.entries(lastUserMessage.models.prosody.scores)
+                                                .sort(([, a], [, b]) => (b as number) - (a as number))
+                                                .slice(0, 3)
+                                                .map(([emotion, score]) => (
+                                                    <div key={emotion} className="flex items-center gap-3">
+                                                        <span className="text-base text-zinc-400 capitalize">{emotion}</span>
+                                                        <div className="h-2 w-20 bg-zinc-800 rounded-full overflow-hidden">
+                                                            <div
+                                                                className="h-full bg-blue-500/70 rounded-full"
+                                                                style={{ width: `${(score as number) * 100}%` }}
+                                                            />
+                                                        </div>
+                                                        <span className="text-base text-zinc-500">{(score as number).toFixed(2)}</span>
+                                                    </div>
+                                                ))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Center - Orb */}
+                        <div className="flex-1 flex flex-col items-center justify-center pb-40">
                             <div className="relative h-[160px] w-[160px] sm:h-[250px] sm:w-[250px] flex items-center justify-center">
                                 <Orb
                                     colors={["#2563eb", "#2dd4bf"]}
@@ -186,44 +219,6 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
                                     </div>
                                 </div>
                             </div>
-
-                            {/* User Message Display */}
-                            {lastUserMessage && (
-                                <div className="w-full max-w-2xl px-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                                    <div className="bg-zinc-900 rounded-2xl border border-zinc-700 p-4 shadow-sm max-h-[150px] overflow-y-auto">
-                                        <div className="flex justify-between items-start mb-2">
-                                            <span className="text-sm font-medium text-zinc-500">User</span>
-                                            <span className="text-xs text-zinc-400">Just now</span>
-                                        </div>
-                                        <p className="text-base mb-3">{lastUserMessage.message.content}</p>
-
-                                        {/* Emotion Scores */}
-                                        <div className="flex gap-4 border-t border-zinc-700 pt-3">
-                                            {lastUserMessage.models?.prosody?.scores ? (
-                                                Object.entries(lastUserMessage.models.prosody.scores)
-                                                    .sort(([, a], [, b]) => (b as number) - (a as number))
-                                                    .slice(0, 3)
-                                                    .map(([emotion, score]) => (
-                                                        <div key={emotion} className="flex flex-col gap-1">
-                                                            <div className="flex justify-between text-xs">
-                                                                <span className="font-medium capitalize">{emotion}</span>
-                                                                <span className="text-zinc-400">{(score as number).toFixed(2)}</span>
-                                                            </div>
-                                                            <div className="h-1 w-20 bg-zinc-800 rounded-full overflow-hidden">
-                                                                <div
-                                                                    className="h-full bg-indigo-500/50 rounded-full"
-                                                                    style={{ width: `${(score as number) * 100}%` }}
-                                                                />
-                                                            </div>
-                                                        </div>
-                                                    ))
-                                            ) : (
-                                                <div className="text-xs text-zinc-400 italic">No emotion data available</div>
-                                            )}
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
                         </div>
 
                         {/* Fixed bottom controls - always visible */}
@@ -322,6 +317,6 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
                     </div>
                 )}
             </div>
-        </div>
+        </div >
     );
 }
