@@ -70,7 +70,7 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
     };
 
     return (
-        <div className="h-screen pt-14 flex bg-black text-white overflow-hidden relative">
+        <div className="h-screen pt-16 flex bg-black text-white overflow-hidden relative">
             {/* 3D Spline Background */}
             <Spotlight
                 className="-top-40 left-0 md:left-60 md:-top-20" size={400}

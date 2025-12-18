@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
     const agentId = process.env.ELEVENLABS_AGENT_ID;
     const apiKey = process.env.ELEVENLABS_API_KEY;
+
+    // Get voice ID from query params
+    const searchParams = request.nextUrl.searchParams;
+    const voiceId = searchParams.get("voiceId");
 
     if (!agentId || !apiKey) {
         console.error("Missing ElevenLabs configuration:", {
@@ -17,6 +22,9 @@ export async function GET() {
 
     try {
         console.log("Fetching signed URL for agent:", agentId.substring(0, 8) + "...");
+        if (voiceId) {
+            console.log("Using voice override:", voiceId);
+        }
 
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout
@@ -44,7 +52,7 @@ export async function GET() {
 
         const data = await response.json();
         console.log("Successfully got signed URL");
-        return NextResponse.json({ signedUrl: data.signed_url });
+        return NextResponse.json({ signedUrl: data.signed_url, voiceId });
     } catch (error) {
         console.error("Error fetching signed URL:", error);
 

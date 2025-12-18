@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useAuth } from "@/lib/auth-context";
 
 export default function LoginForm() {
@@ -44,24 +45,15 @@ export default function LoginForm() {
                 <form onSubmit={handleSubmit} className="w-full max-w-sm flex flex-col items-center">
                     {/* Logo */}
                     <div className="flex items-center gap-3 mb-8">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-tr from-blue-500 to-teal-400">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="white"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                                <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                                <line x1="12" x2="12" y1="19" y2="22" />
-                            </svg>
-                        </div>
-                        <span className="text-xl font-semibold text-white">Auralis</span>
+                        <Image
+                            src="/logo.png"
+                            alt="Auralis Logo"
+                            width={56}
+                            height={56}
+                            className="h-14 w-14 object-contain"
+                            unoptimized
+                        />
+                        <span className="text-2xl font-semibold text-white">Auralis</span>
                     </div>
 
                     <h2 className="text-3xl text-white font-semibold">Welcome back</h2>

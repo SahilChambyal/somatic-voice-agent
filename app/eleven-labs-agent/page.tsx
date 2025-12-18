@@ -8,6 +8,17 @@ import { SplineScene } from "@/components/ui/splite";
 import { Spotlight } from "@/components/ui/spotlight";
 import { useVolume } from "@/lib/volume-context";
 
+// Voice options configuration - 6 voices from ElevenLabs agent
+const voiceOptions = [
+    { id: "default", name: "Veda (Default)" },  // Uses the agent's default voice
+    { id: "8quEMRkSpwEaWBzHvTLv", name: "Veda" },
+    { id: "ROMJ9yK1NAMuu1ggrjDW", name: "Rachel" },
+    { id: "1wGbFxmAM3Fgw63G1zZJ", name: "Allison" },
+    { id: "ZqvIIuD5aI9JFejebHiH", name: "Mira" },
+    { id: "du9lwz8ZPYY8gsZt7QO5", name: "Sophia" },
+    { id: "4tRn1lSkEn13EVTuqb0g", name: "Serafina" },
+];
+
 // Web Speech API types for TypeScript
 interface SpeechRecognitionEvent extends Event {
     results: SpeechRecognitionResultList;
@@ -54,6 +65,7 @@ export default function ElevenLabsAgentPage() {
     const [error, setError] = useState<string | null>(null);
     const [userTranscript, setUserTranscript] = useState<string>("");
     const [interimTranscript, setInterimTranscript] = useState<string>("");
+    const [selectedVoice, setSelectedVoice] = useState(voiceOptions[0]);
 
     const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
     const isCallActiveRef = useRef(false);
@@ -137,11 +149,13 @@ export default function ElevenLabsAgentPage() {
 
         recognition.onerror = (event: Event) => {
             const errorEvent = event as Event & { error?: string };
-            console.error("Speech recognition error:", errorEvent.error);
-            // Don't stop on 'no-speech' or 'aborted' errors
-            if (errorEvent.error !== 'no-speech' && errorEvent.error !== 'aborted') {
-                console.log("Restarting recognition after error...");
+            // 'no-speech' and 'aborted' are expected events, not errors
+            if (errorEvent.error === 'no-speech' || errorEvent.error === 'aborted') {
+                console.log("Speech recognition:", errorEvent.error);
+                return;
             }
+            console.error("Speech recognition error:", errorEvent.error);
+            console.log("Restarting recognition after error...");
         };
 
         recognition.onend = () => {
@@ -207,27 +221,38 @@ export default function ElevenLabsAgentPage() {
             // Start speech recognition for real-time transcription
             startSpeechRecognition();
 
-            // Fetch signed URL from our API route
-            const response = await fetch("/api/eleven-labs/signed-url");
+            // Fetch signed URL from our API route with voice ID (only if not default)
+            const voiceParam = selectedVoice.id !== "default" ? `?voiceId=${selectedVoice.id}` : "";
+            const response = await fetch(`/api/eleven-labs/signed-url${voiceParam}`);
             const data = await response.json();
 
             if (!response.ok) {
                 throw new Error(data.error || "Failed to get signed URL");
             }
 
-            const { signedUrl } = data;
+            const { signedUrl, voiceId } = data;
 
-            // Start the conversation session
-            await conversation.startSession({
-                signedUrl,
-            });
+            // Start the conversation session with voice override if provided
+            if (voiceId && voiceId !== "default") {
+                await conversation.startSession({
+                    signedUrl,
+                    overrides: {
+                        tts: {
+                            voiceId: voiceId,
+                        },
+                    },
+                });
+            } else {
+                // Use default agent voice
+                await conversation.startSession({ signedUrl });
+            }
         } catch (err) {
             console.error("Failed to start call:", err);
             setError(err instanceof Error ? err.message : "Failed to connect");
             setIsConnecting(false);
             stopSpeechRecognition();
         }
-    }, [conversation, startSpeechRecognition, stopSpeechRecognition]);
+    }, [conversation, startSpeechRecognition, stopSpeechRecognition, selectedVoice.id]);
 
     const handleEndCall = useCallback(async () => {
         stopSpeechRecognition();
@@ -242,7 +267,7 @@ export default function ElevenLabsAgentPage() {
     }, [inputValue, isCallActive, conversation]);
 
     return (
-        <div className="h-screen pt-14 flex flex-col items-center justify-center bg-black text-white overflow-hidden relative">
+        <div className="h-screen pt-16 flex flex-col items-center justify-center bg-black text-white overflow-hidden relative">
             {/* 3D Spline Background */}
             <Spotlight className="-top-40 left-0 md:left-60 md:-top-20" size={400} />
             <div className="absolute inset-0 z-0 hidden md:block">
@@ -285,7 +310,7 @@ export default function ElevenLabsAgentPage() {
                             />
                             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                 <div className="bg-zinc-900/90 backdrop-blur-sm px-4 py-2 rounded-full text-sm font-medium shadow-sm border border-zinc-700">
-                                    {isSpeaking ? "Agent speaking..." : "Listening..."}
+                                    {isSpeaking ? `${selectedVoice.name} speaking...` : "Listening..."}
                                 </div>
                             </div>
                         </div>
@@ -293,7 +318,7 @@ export default function ElevenLabsAgentPage() {
 
                     {/* Fixed bottom controls - always visible */}
                     <div className="fixed bottom-0 left-0 right-0 bg-black/95 backdrop-blur-md border-t border-zinc-800 px-4 pt-3 pb-6 z-50" style={{ paddingBottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))' }}>
-                        <p className="text-center text-xs text-zinc-400 mb-2">Auralis · Forge</p>
+                        <p className="text-center text-xs text-zinc-400 mb-2">ElevenLabs · {selectedVoice.name}</p>
                         <div className="max-w-2xl mx-auto bg-zinc-900 rounded-2xl border border-zinc-700 p-3 shadow-sm">
                             <input
                                 type="text"
@@ -332,7 +357,32 @@ export default function ElevenLabsAgentPage() {
                     </div>
                 </div>
             ) : (
-                <div className="flex flex-col items-center gap-6 sm:gap-8 px-4">
+                <div className="flex flex-col items-center gap-6 sm:gap-8 px-4 relative z-10">
+                    {/* Voice Selector Dropdown - Above the Orb */}
+                    <div className="relative">
+                        <select
+                            value={selectedVoice.id}
+                            onChange={(e) => {
+                                const voice = voiceOptions.find(v => v.id === e.target.value);
+                                if (voice) setSelectedVoice(voice);
+                            }}
+                            disabled={isConnecting}
+                            className="appearance-none bg-zinc-900 text-white border border-zinc-700 rounded-full px-6 py-2.5 pr-10 text-sm font-medium cursor-pointer hover:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {voiceOptions.map((voice) => (
+                                <option key={voice.id} value={voice.id}>
+                                    {voice.name}
+                                </option>
+                            ))}
+                        </select>
+                        {/* Custom dropdown arrow */}
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-zinc-400">
+                                <path d="m6 9 6 6 6-6" />
+                            </svg>
+                        </div>
+                    </div>
+
                     <div className="relative flex h-48 w-48 sm:h-64 sm:w-64 items-center justify-center">
                         {/* Abstract visualizer background - Different colors for ElevenLabs */}
                         <div className={`absolute inset-0 rounded-full bg-gradient-to-tr from-purple-400 to-pink-300 opacity-80 blur-2xl transition-all duration-1000 ${isConnecting ? "scale-110 animate-pulse" : "scale-90"}`} />
@@ -371,7 +421,7 @@ export default function ElevenLabsAgentPage() {
                                             >
                                                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                                             </svg>
-                                            Call Agent
+                                            Call {selectedVoice.name}
                                         </>
                                     )}
                                 </button>
@@ -380,7 +430,7 @@ export default function ElevenLabsAgentPage() {
                     </div>
 
                     <p className="text-sm text-zinc-400">
-                        {isConnecting ? "Connecting..." : "Auralis · Forge"}
+                        {isConnecting ? "Connecting..." : `ElevenLabs · ${selectedVoice.name}`}
                     </p>
                 </div>
             )}

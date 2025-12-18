@@ -47,7 +47,7 @@ export default function Home() {
   return (
     <WavyBackground
       className="max-w-6xl mx-auto h-full"
-      containerClassName="h-screen pt-14 overflow-hidden"
+      containerClassName="h-screen pt-16 overflow-hidden"
       colors={["#2563eb", "#9333ea", "#2dd4bf", "#f472b6", "#22d3ee"]}
       waveOpacity={0.3}
       blur={15}

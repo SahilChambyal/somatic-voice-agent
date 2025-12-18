@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
 import { useVolume } from "@/lib/volume-context";
@@ -41,27 +42,18 @@ export function Navbar() {
 
     return (
         <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-black/50 backdrop-blur-md">
-            <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+            <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4">
                 {/* Logo */}
-                <Link href="/" className="flex items-center gap-2">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-blue-500 to-teal-400">
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="white"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                        >
-                            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
-                            <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
-                            <line x1="12" x2="12" y1="19" y2="22" />
-                        </svg>
-                    </div>
-                    <span className="font-semibold tracking-tight text-white">Auralis</span>
+                <Link href="/" className="flex items-center gap-3">
+                    <Image
+                        src="/logo.png"
+                        alt="Auralis Logo"
+                        width={72}
+                        height={72}
+                        className="h-14 w-14 object-contain"
+                        unoptimized
+                    />
+                    <span className="text-xl font-semibold tracking-tight text-white">Auralis</span>
                 </Link>
 
                 {/* Navigation Links */}

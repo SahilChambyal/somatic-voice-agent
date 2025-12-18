@@ -524,7 +524,7 @@ export default function SesameClient() {
     const colors = characterColors[character];
 
     return (
-        <div className="h-screen pt-14 flex flex-col items-center justify-center bg-black text-white overflow-hidden relative">
+        <div className="h-screen pt-16 flex flex-col items-center justify-center bg-black text-white overflow-hidden relative">
             {/* 3D Spline Background */}
             <Spotlight className="-top-40 left-0 md:left-60 md:-top-20" size={400} />
             <div className="absolute inset-0 z-0 hidden md:block">
@@ -600,7 +600,7 @@ export default function SesameClient() {
                     </div>
                 </div>
             ) : (
-                <div className="flex flex-col items-center gap-6 sm:gap-8 px-4">
+                <div className="flex flex-col items-center gap-6 sm:gap-8 px-4 relative z-10">
                     <div className="flex items-center gap-3 bg-zinc-900 rounded-full p-1 border border-zinc-700">
                         {(["Maya", "Miles"] as Character[]).map((char) => (
                             <button
