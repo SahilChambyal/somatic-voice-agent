@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useConversation } from "@elevenlabs/react";
 import { Orb } from "@/components/ui/orb";
 import { Button } from "@/components/ui/button";
@@ -8,10 +8,55 @@ import { SplineScene } from "@/components/ui/splite";
 import { Spotlight } from "@/components/ui/spotlight";
 import { useVolume } from "@/lib/volume-context";
 
+// Web Speech API types for TypeScript
+interface SpeechRecognitionEvent extends Event {
+    results: SpeechRecognitionResultList;
+    resultIndex: number;
+}
+
+interface SpeechRecognitionResultList {
+    length: number;
+    [index: number]: SpeechRecognitionResult;
+}
+
+interface SpeechRecognitionResult {
+    isFinal: boolean;
+    [index: number]: SpeechRecognitionAlternative;
+}
+
+interface SpeechRecognitionAlternative {
+    transcript: string;
+    confidence: number;
+}
+
+interface SpeechRecognitionInstance extends EventTarget {
+    continuous: boolean;
+    interimResults: boolean;
+    lang: string;
+    onresult: ((event: SpeechRecognitionEvent) => void) | null;
+    onerror: ((event: Event) => void) | null;
+    onend: (() => void) | null;
+    start(): void;
+    stop(): void;
+    abort(): void;
+}
+
+declare global {
+    interface Window {
+        SpeechRecognition: new () => SpeechRecognitionInstance;
+        webkitSpeechRecognition: new () => SpeechRecognitionInstance;
+    }
+}
+
 export default function ElevenLabsAgentPage() {
     const [inputValue, setInputValue] = useState("");
     const [isConnecting, setIsConnecting] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [userTranscript, setUserTranscript] = useState<string>("");
+    const [interimTranscript, setInterimTranscript] = useState<string>("");
+
+    const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+    const isCallActiveRef = useRef(false);
 
     // Volume control
     const { volume, isMuted } = useVolume();
@@ -24,6 +69,8 @@ export default function ElevenLabsAgentPage() {
         },
         onDisconnect: () => {
             console.log("Disconnected from ElevenLabs agent");
+            setUserTranscript("");
+            setInterimTranscript("");
         },
         onError: (error) => {
             console.error("ElevenLabs error:", error);
@@ -33,10 +80,105 @@ export default function ElevenLabsAgentPage() {
         onModeChange: (mode) => {
             console.log("Mode changed:", mode);
         },
+        onMessage: (message) => {
+            console.log("ElevenLabs message:", message);
+            // Fallback: capture transcript from ElevenLabs if Web Speech API fails
+            const msg = message as unknown as { source?: string; message?: string };
+            if (msg.source === "user" && msg.message) {
+                // Only use this if we don't have interim transcripts
+                if (!interimTranscript && !userTranscript) {
+                    setUserTranscript(msg.message);
+                }
+            }
+        },
     });
 
     const isCallActive = conversation.status === "connected";
     const isSpeaking = conversation.isSpeaking;
+
+    // Keep ref in sync
+    useEffect(() => {
+        isCallActiveRef.current = isCallActive;
+    }, [isCallActive]);
+
+    // Initialize Speech Recognition
+    const startSpeechRecognition = useCallback(() => {
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognitionAPI) {
+            console.warn("Speech Recognition not supported in this browser");
+            return;
+        }
+
+        const recognition = new SpeechRecognitionAPI();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = "en-US";
+
+        recognition.onresult = (event: SpeechRecognitionEvent) => {
+            let interim = "";
+            let final = "";
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    final = transcript;
+                } else {
+                    interim = transcript;
+                }
+            }
+
+            if (final) {
+                setUserTranscript(final);
+                setInterimTranscript("");
+            } else if (interim) {
+                setInterimTranscript(interim);
+            }
+        };
+
+        recognition.onerror = (event: Event) => {
+            const errorEvent = event as Event & { error?: string };
+            console.error("Speech recognition error:", errorEvent.error);
+            // Don't stop on 'no-speech' or 'aborted' errors
+            if (errorEvent.error !== 'no-speech' && errorEvent.error !== 'aborted') {
+                console.log("Restarting recognition after error...");
+            }
+        };
+
+        recognition.onend = () => {
+            console.log("Speech recognition ended, isCallActive:", isCallActiveRef.current);
+            // Restart if call is still active
+            if (isCallActiveRef.current && recognitionRef.current) {
+                console.log("Restarting speech recognition...");
+                setTimeout(() => {
+                    try {
+                        if (isCallActiveRef.current && recognitionRef.current) {
+                            recognitionRef.current.start();
+                        }
+                    } catch (e) {
+                        console.log("Could not restart recognition:", e);
+                    }
+                }, 100);
+            }
+        };
+
+        recognitionRef.current = recognition;
+
+        try {
+            recognition.start();
+            console.log("Speech recognition started");
+        } catch (e) {
+            console.error("Failed to start speech recognition:", e);
+        }
+    }, []);
+
+    const stopSpeechRecognition = useCallback(() => {
+        if (recognitionRef.current) {
+            recognitionRef.current.abort();
+            recognitionRef.current = null;
+        }
+        setUserTranscript("");
+        setInterimTranscript("");
+    }, []);
 
     // Apply volume changes to the conversation
     useEffect(() => {
@@ -55,10 +197,15 @@ export default function ElevenLabsAgentPage() {
     const handleStartCall = useCallback(async () => {
         setIsConnecting(true);
         setError(null);
+        setUserTranscript("");
+        setInterimTranscript("");
 
         try {
             // Request microphone access first
             await navigator.mediaDevices.getUserMedia({ audio: true });
+
+            // Start speech recognition for real-time transcription
+            startSpeechRecognition();
 
             // Fetch signed URL from our API route
             const response = await fetch("/api/eleven-labs/signed-url");
@@ -78,12 +225,14 @@ export default function ElevenLabsAgentPage() {
             console.error("Failed to start call:", err);
             setError(err instanceof Error ? err.message : "Failed to connect");
             setIsConnecting(false);
+            stopSpeechRecognition();
         }
-    }, [conversation]);
+    }, [conversation, startSpeechRecognition, stopSpeechRecognition]);
 
     const handleEndCall = useCallback(async () => {
+        stopSpeechRecognition();
         await conversation.endSession();
-    }, [conversation]);
+    }, [conversation, stopSpeechRecognition]);
 
     const handleSend = useCallback(() => {
         if (inputValue.trim() && isCallActive) {
@@ -112,8 +261,22 @@ export default function ElevenLabsAgentPage() {
             )}
 
             {isCallActive ? (
-                <div className="relative w-full flex-1 flex flex-col">
-                    {/* Orb container - centered in available space */}
+                <div className="relative w-full flex-1 flex">
+                    {/* Left side - User transcript */}
+                    <div className="absolute left-4 sm:left-8 md:left-16 lg:left-24 top-20 sm:top-24 max-w-[40%] lg:max-w-md z-10">
+                        {(userTranscript || interimTranscript) && (
+                            <div className="animate-in fade-in slide-in-from-left-4 duration-500">
+                                <p className="text-2xl sm:text-3xl md:text-4xl text-white/90 font-light leading-relaxed">
+                                    "{userTranscript || interimTranscript}"
+                                    {interimTranscript && !userTranscript && (
+                                        <span className="inline-block w-2 h-6 ml-1 bg-purple-500 animate-pulse" />
+                                    )}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Center - Orb */}
                     <div className="flex-1 flex items-center justify-center w-full pb-48">
                         <div className="relative h-[160px] w-[160px] sm:h-[250px] sm:w-[250px] md:h-[320px] md:w-[320px] flex items-center justify-center">
                             <Orb

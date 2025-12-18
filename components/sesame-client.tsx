@@ -28,6 +28,46 @@ interface IceServer {
     credential?: string;
 }
 
+// Web Speech API types for TypeScript
+interface SpeechRecognitionEvent extends Event {
+    results: SpeechRecognitionResultList;
+    resultIndex: number;
+}
+
+interface SpeechRecognitionResultList {
+    length: number;
+    [index: number]: SpeechRecognitionResult;
+}
+
+interface SpeechRecognitionResult {
+    isFinal: boolean;
+    [index: number]: SpeechRecognitionAlternative;
+}
+
+interface SpeechRecognitionAlternative {
+    transcript: string;
+    confidence: number;
+}
+
+interface SpeechRecognitionInstance extends EventTarget {
+    continuous: boolean;
+    interimResults: boolean;
+    lang: string;
+    onresult: ((event: SpeechRecognitionEvent) => void) | null;
+    onerror: ((event: Event) => void) | null;
+    onend: (() => void) | null;
+    start(): void;
+    stop(): void;
+    abort(): void;
+}
+
+declare global {
+    interface Window {
+        SpeechRecognition: new () => SpeechRecognitionInstance;
+        webkitSpeechRecognition: new () => SpeechRecognitionInstance;
+    }
+}
+
 export default function SesameClient() {
     const [character, setCharacter] = useState<Character>("Maya");
     const [isConnecting, setIsConnecting] = useState(false);
@@ -35,6 +75,8 @@ export default function SesameClient() {
     const [isSpeaking, setIsSpeaking] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [inputValue, setInputValue] = useState("");
+    const [userTranscript, setUserTranscript] = useState<string>("");
+    const [interimTranscript, setInterimTranscript] = useState<string>("");
 
     // Volume control
     const { volume, isMuted } = useVolume();
@@ -47,6 +89,7 @@ export default function SesameClient() {
     const iceCandidatesQueueRef = useRef<RTCIceCandidateInit[]>([]);
     const characterRef = useRef<Character>(character);
     const isConnectedRef = useRef(false);
+    const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
     useEffect(() => { characterRef.current = character; }, [character]);
     useEffect(() => { isConnectedRef.current = isConnected; }, [isConnected]);
@@ -63,6 +106,81 @@ export default function SesameClient() {
         if (isSpeaking) return "talking" as const;
         return "listening" as const;
     };
+
+    // Initialize Speech Recognition for real-time transcription
+    const startSpeechRecognition = useCallback(() => {
+        const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognitionAPI) {
+            console.warn("Speech Recognition not supported in this browser");
+            return;
+        }
+
+        const recognition = new SpeechRecognitionAPI();
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.lang = "en-US";
+
+        recognition.onresult = (event: SpeechRecognitionEvent) => {
+            let interim = "";
+            let final = "";
+
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+                const transcript = event.results[i][0].transcript;
+                if (event.results[i].isFinal) {
+                    final = transcript;
+                } else {
+                    interim = transcript;
+                }
+            }
+
+            if (final) {
+                setUserTranscript(final);
+                setInterimTranscript("");
+            } else if (interim) {
+                setInterimTranscript(interim);
+            }
+        };
+
+        recognition.onerror = (event: Event) => {
+            const errorEvent = event as Event & { error?: string };
+            console.error("Speech recognition error:", errorEvent.error);
+        };
+
+        recognition.onend = () => {
+            console.log("Speech recognition ended, isConnected:", isConnectedRef.current);
+            // Restart if still connected
+            if (isConnectedRef.current && recognitionRef.current) {
+                console.log("Restarting speech recognition...");
+                setTimeout(() => {
+                    try {
+                        if (isConnectedRef.current && recognitionRef.current) {
+                            recognitionRef.current.start();
+                        }
+                    } catch (e) {
+                        console.log("Could not restart recognition:", e);
+                    }
+                }, 100);
+            }
+        };
+
+        recognitionRef.current = recognition;
+
+        try {
+            recognition.start();
+            console.log("Speech recognition started for Muse");
+        } catch (e) {
+            console.error("Failed to start speech recognition:", e);
+        }
+    }, []);
+
+    const stopSpeechRecognition = useCallback(() => {
+        if (recognitionRef.current) {
+            recognitionRef.current.abort();
+            recognitionRef.current = null;
+        }
+        setUserTranscript("");
+        setInterimTranscript("");
+    }, []);
 
     const sendMessage = useCallback((type: string, content: unknown = null, includeRequestId = true) => {
         if (!sesameSessionIdRef.current || !wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
@@ -253,6 +371,35 @@ export default function SesameClient() {
 
                 case "chat":
                     console.log("Chat message:", data.content);
+                    // Extract user transcript from chat messages
+                    if (data.content?.messages) {
+                        const userMessages = data.content.messages.filter(
+                            (m: { role?: string }) => m.role === "user"
+                        );
+                        if (userMessages.length > 0) {
+                            const lastUserMsg = userMessages[userMessages.length - 1];
+                            if (lastUserMsg.content) {
+                                setUserTranscript(lastUserMsg.content);
+                                setInterimTranscript("");
+                            }
+                        }
+                    }
+                    break;
+
+                case "transcript":
+                case "user_transcript":
+                case "asr":
+                    // Handle speech recognition/transcript messages
+                    console.log("Transcript message:", data);
+                    if (data.content?.text || data.content?.transcript) {
+                        const text = data.content.text || data.content.transcript;
+                        if (data.content.is_final || data.content.isFinal) {
+                            setUserTranscript(text);
+                            setInterimTranscript("");
+                        } else {
+                            setInterimTranscript(text);
+                        }
+                    }
                     break;
 
                 case "error":
@@ -261,6 +408,8 @@ export default function SesameClient() {
                     break;
 
                 default:
+                    // Log unhandled message types to discover transcript messages
+                    console.log("Unhandled message type:", data.type, data);
                     break;
             }
         } catch (e) {
@@ -269,6 +418,8 @@ export default function SesameClient() {
     }, [setupPeerConnection, sendMessage]);
 
     const cleanup = useCallback(() => {
+        stopSpeechRecognition();
+
         if (wsRef.current) {
             wsRef.current.close();
             wsRef.current = null;
@@ -288,11 +439,13 @@ export default function SesameClient() {
         iceCandidatesQueueRef.current = [];
         setIsConnected(false);
         setIsConnecting(false);
-    }, []);
+    }, [stopSpeechRecognition]);
 
     const handleStartCall = useCallback(async () => {
         setIsConnecting(true);
         setError(null);
+        setUserTranscript("");
+        setInterimTranscript("");
 
         try {
             // Get microphone access
@@ -300,6 +453,9 @@ export default function SesameClient() {
                 audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
             });
             localStreamRef.current = stream;
+
+            // Start speech recognition for real-time transcription
+            startSpeechRecognition();
 
             // Get auth token from our API
             const authResponse = await fetch("/api/sesame/auth");
@@ -314,6 +470,7 @@ export default function SesameClient() {
             }));
 
             // Connect directly to Sesame WebSocket
+            // Sesame will handle transcription via websocket messages
             const wsUrl = `wss://sesameai.app/agent-service-0/v1/connect?id_token=${idToken}&client_name=Consumer-Web-App&usercontext=${userContext}&character=${characterRef.current}`;
 
             console.log("Connecting to Sesame WebSocket...");
@@ -345,11 +502,15 @@ export default function SesameClient() {
             console.error("Failed to start call:", err);
             setError(err instanceof Error ? err.message : "Failed to connect");
             setIsConnecting(false);
+            stopSpeechRecognition();
             cleanup();
         }
-    }, [handleSesameMessage, cleanup]);
+    }, [handleSesameMessage, cleanup, startSpeechRecognition, stopSpeechRecognition]);
 
-    const handleEndCall = useCallback(() => { cleanup(); }, [cleanup]);
+    const handleEndCall = useCallback(() => {
+        stopSpeechRecognition();
+        cleanup();
+    }, [cleanup, stopSpeechRecognition]);
 
     const handleSend = useCallback(() => {
         if (inputValue.trim()) {
@@ -382,7 +543,22 @@ export default function SesameClient() {
             )}
 
             {isConnected ? (
-                <div className="relative w-full flex-1 flex flex-col">
+                <div className="relative w-full flex-1 flex">
+                    {/* Left side - User transcript */}
+                    <div className="absolute left-4 sm:left-8 md:left-16 lg:left-24 top-20 sm:top-24 max-w-[40%] lg:max-w-md z-10">
+                        {(userTranscript || interimTranscript) && (
+                            <div className="animate-in fade-in slide-in-from-left-4 duration-500">
+                                <p className="text-2xl sm:text-3xl md:text-4xl text-white/90 font-light leading-relaxed">
+                                    "{userTranscript || interimTranscript}"
+                                    {interimTranscript && !userTranscript && (
+                                        <span className="inline-block w-2 h-6 ml-1 bg-orange-500 animate-pulse" />
+                                    )}
+                                </p>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Center - Orb */}
                     <div className="flex-1 flex items-center justify-center w-full pb-48">
                         <div className="relative h-[160px] w-[160px] sm:h-[250px] sm:w-[250px] md:h-[320px] md:w-[320px] flex items-center justify-center">
                             <Orb colors={colors} agentState={getAgentState()} />
