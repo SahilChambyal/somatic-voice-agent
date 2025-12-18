@@ -7,23 +7,23 @@ import { usePageTransition } from "@/lib/page-transition";
 
 const agents = [
   {
-    id: "hume",
-    name: "Hume EVI",
-    description: "Empathetic Voice Interface with emotional intelligence. Understands your emotions and responds with empathy.",
+    id: "pulse",
+    name: "Auralis · Pulse",
+    description: "The emotional core of Auralis. Deeply understands human affect through tone, cadence, and context for emotionally aligned responses.",
     href: "/hume-agent",
     colors: ["#2563eb", "#2dd4bf"] as [string, string],
   },
   {
-    id: "elevenlabs",
-    name: "ElevenLabs",
-    description: "High-quality voice synthesis agent. Natural conversations with state-of-the-art voice technology.",
+    id: "forge",
+    name: "Auralis · Forge",
+    description: "Built for precision and control. Highly customizable, professional-grade voices optimized for enterprise reliability.",
     href: "/eleven-labs-agent",
     colors: ["#9333ea", "#f472b6"] as [string, string],
   },
   {
-    id: "sesame",
-    name: "Sesame AI",
-    description: "Natural AI companions with voice presence. Choose between Maya or Miles for lifelike conversations.",
+    id: "muse",
+    name: "Auralis · Muse",
+    description: "The expressive engine of Auralis. Rich, dynamic speech with warmth, creativity, and personality for immersive experiences.",
     href: "/sesame-agent",
     colors: ["#f97316", "#fbbf24"] as [string, string],
   },
@@ -55,9 +55,9 @@ export default function Home() {
       <div className="flex flex-col items-center justify-center text-white px-4">
         {/* Centered Title */}
         <div className="text-center mb-8 sm:mb-12">
-          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-2 sm:mb-3">Somatic Voice Agents</h1>
+          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-2 sm:mb-3">Auralis</h1>
           <p className="text-zinc-300 text-sm sm:text-base md:text-lg px-4">
-            Tap an agent to start a conversation.
+            Somatic Voice Intelligence — Tap an agent to connect.
           </p>
         </div>
 
@@ -130,7 +130,7 @@ export default function Home() {
                         <div className="h-full w-full overflow-hidden rounded-full bg-zinc-900 shadow-[inset_0_0_12px_rgba(0,0,0,0.3)]">
                           <Orb
                             colors={agent.colors}
-                            seed={agent.id === "hume" ? 1000 : 2000}
+                            seed={agent.id === "pulse" ? 1000 : 2000}
                             agentState={isHovered ? "listening" : null}
                           />
                         </div>

@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Somatic Voice Agents",
-  description: "AI-powered voice agents for stress relief and calm conversations",
+  title: "Auralis — Somatic Voice Intelligence",
+  description: "Next-generation somatic Voice AI platform with emotional intelligence, professional control, and expressive depth.",
 };
 
 export default function RootLayout({

@@ -395,7 +395,7 @@ export default function SesameClient() {
                     </div>
 
                     <div className="fixed bottom-0 left-0 right-0 bg-black/95 backdrop-blur-md border-t border-zinc-800 px-4 pt-3 pb-6 z-50" style={{ paddingBottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))' }}>
-                        <p className="text-center text-xs text-zinc-400 mb-2">Sesame AI · {character}</p>
+                        <p className="text-center text-xs text-zinc-400 mb-2">Auralis · Muse — {character}</p>
                         <div className="max-w-2xl mx-auto bg-zinc-900 rounded-2xl border border-zinc-700 p-3 shadow-sm">
                             <input
                                 type="text"
@@ -468,7 +468,7 @@ export default function SesameClient() {
                         </div>
                     </div>
 
-                    <p className="text-sm text-zinc-400">{isConnecting ? "Connecting..." : `Sesame AI · ${character}`}</p>
+                    <p className="text-sm text-zinc-400">{isConnecting ? "Connecting..." : `Auralis · Muse — ${character}`}</p>
                 </div>
             )}
         </div>

@@ -8,9 +8,9 @@ import { useVolume } from "@/lib/volume-context";
 
 const navItems = [
     { href: "/", label: "Home", icon: HomeIcon },
-    { href: "/hume-agent", label: "Hume EVI", icon: MicIcon },
-    { href: "/eleven-labs-agent", label: "ElevenLabs", icon: WaveIcon },
-    { href: "/sesame-agent", label: "Sesame", icon: SparkleIcon },
+    { href: "/hume-agent", label: "Pulse", icon: MicIcon },
+    { href: "/eleven-labs-agent", label: "Forge", icon: WaveIcon },
+    { href: "/sesame-agent", label: "Muse", icon: SparkleIcon },
 ];
 
 export function Navbar() {
@@ -61,7 +61,7 @@ export function Navbar() {
                             <line x1="12" x2="12" y1="19" y2="22" />
                         </svg>
                     </div>
-                    <span className="font-semibold tracking-tight text-white">Somatic</span>
+                    <span className="font-semibold tracking-tight text-white">Auralis</span>
                 </Link>
 
                 {/* Navigation Links */}

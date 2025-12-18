@@ -32,7 +32,7 @@ export default function LoginForm() {
                     <div className="relative rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
                         <img
                             src="https://raw.githubusercontent.com/prebuiltui/prebuiltui/main/assets/login/leftSideImage.png"
-                            alt="Somatic Voice Agent"
+                            alt="Auralis Voice Intelligence"
                             className="w-full h-full object-cover"
                         />
                     </div>
@@ -61,7 +61,7 @@ export default function LoginForm() {
                                 <line x1="12" x2="12" y1="19" y2="22" />
                             </svg>
                         </div>
-                        <span className="text-xl font-semibold text-white">Somatic</span>
+                        <span className="text-xl font-semibold text-white">Auralis</span>
                     </div>
 
                     <h2 className="text-3xl text-white font-semibold">Welcome back</h2>
@@ -128,7 +128,7 @@ export default function LoginForm() {
                     </button>
 
                     <p className="text-zinc-500 text-xs mt-6 text-center">
-                        AI-powered voice agents for calm conversations
+                        Somatic Voice Intelligence — Aware, Aligned, Alive
                     </p>
                 </form>
             </div>

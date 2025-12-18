@@ -101,17 +101,17 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
             <div className={`absolute right-0 top-0 h-full w-80 bg-zinc-900 border-l border-zinc-700 shadow-xl transform transition-transform duration-300 ease-in-out z-40 overflow-y-auto ${isSidebarOpen ? 'translate-x-0' : 'translate-x-full'}`}>
                 <div className="p-6 space-y-6 pt-20">
                     <div>
-                        <h3 className="text-sm font-medium text-zinc-400 mb-2">EVI configurations</h3>
+                        <h3 className="text-sm font-medium text-zinc-400 mb-2">Pulse configurations</h3>
                         <div className="p-3 bg-zinc-800/50 rounded-lg border border-zinc-700">
                             <div className="text-xs text-zinc-400">Last saved 14 Dec 2025, 21:08</div>
                         </div>
                     </div>
 
                     <div>
-                        <h3 className="text-sm font-medium text-zinc-400 mb-2">EVI version</h3>
+                        <h3 className="text-sm font-medium text-zinc-400 mb-2">Pulse version</h3>
                         <select className="w-full p-2 rounded-md border border-zinc-700 bg-zinc-800 text-sm">
-                            <option>EVI 3</option>
-                            <option>EVI 2</option>
+                            <option>Pulse 3</option>
+                            <option>Pulse 2</option>
                         </select>
                         <p className="text-xs text-zinc-400 mt-1">Flagship expressive voice model with highest fidelity.</p>
                     </div>
@@ -223,7 +223,7 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
 
                         {/* Fixed bottom controls - always visible */}
                         <div className="fixed bottom-0 left-0 right-0 bg-black/95 backdrop-blur-md border-t border-zinc-800 px-4 pt-3 pb-6 z-50" style={{ paddingBottom: 'max(24px, calc(env(safe-area-inset-bottom, 0px) + 12px))' }}>
-                            <p className="text-center text-xs text-zinc-400 mb-2">Hume EVI</p>
+                            <p className="text-center text-xs text-zinc-400 mb-2">Auralis · Pulse</p>
                             <div className="max-w-2xl mx-auto bg-zinc-900 rounded-2xl border border-zinc-700 p-3 shadow-sm">
                                 <input
                                     type="text"
@@ -312,7 +312,7 @@ function HumeClientContent({ accessToken, initialSystemPrompt, configId }: { acc
                         </div>
 
                         <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                            {readyState === VoiceReadyState.CONNECTING ? "Connecting..." : "Hume EVI"}
+                            {readyState === VoiceReadyState.CONNECTING ? "Connecting..." : "Auralis · Pulse"}
                         </p>
                     </div>
                 )}
