@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Orb } from "@/components/ui/orb";
 import { WavyBackground } from "@/components/ui/wavy-background";
+import { GooeyText } from "@/components/ui/gooey-text-morphing";
 import { usePageTransition } from "@/lib/page-transition";
 
 const agents = [
@@ -45,24 +46,27 @@ export default function Home() {
 
   return (
     <WavyBackground
-      className="max-w-6xl mx-auto"
-      containerClassName="h-screen pt-14"
+      className="max-w-6xl mx-auto h-full"
+      containerClassName="h-screen pt-14 overflow-hidden"
       colors={["#2563eb", "#9333ea", "#2dd4bf", "#f472b6", "#22d3ee"]}
       waveOpacity={0.3}
       blur={15}
       speed="slow"
     >
-      <div className="flex flex-col items-center justify-center text-white px-4">
-        {/* Centered Title */}
-        <div className="text-center mb-8 sm:mb-12">
-          <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-2 sm:mb-3">Auralis</h1>
-          <p className="text-zinc-300 text-sm sm:text-base md:text-lg px-4">
-            Somatic Voice Intelligence — Tap an agent to connect.
-          </p>
+      <div className="flex flex-col items-center justify-center text-white px-4 h-full">
+        {/* Morphing Title */}
+        <div className="text-center mb-4 sm:mb-8 md:mb-12 h-12 sm:h-20 md:h-28 flex items-center justify-center">
+          <GooeyText
+            texts={["Auralis", "Tap to connect"]}
+            morphTime={1.5}
+            cooldownTime={2}
+            className="w-full"
+            textClassName="text-3xl sm:text-5xl md:text-7xl font-bold tracking-tight bg-gradient-to-r from-white via-zinc-200 to-white bg-clip-text text-transparent"
+          />
         </div>
 
         {/* Orbs Container */}
-        <div className="flex items-center justify-center gap-8 sm:gap-16 md:gap-24">
+        <div className="flex items-center justify-center gap-4 sm:gap-12 md:gap-24">
           {agents.map((agent) => {
             const isHovered = hoveredAgent === agent.id;
 
@@ -123,7 +127,7 @@ export default function Home() {
 
                     {/* Orb container */}
                     <div
-                      className={`relative h-28 w-28 sm:h-40 sm:w-40 md:h-52 md:w-52 overflow-hidden rounded-full shadow-xl transition-all duration-300 ${isHovered ? "scale-105" : "scale-100"
+                      className={`relative h-20 w-20 sm:h-36 sm:w-36 md:h-52 md:w-52 overflow-hidden rounded-full shadow-xl transition-all duration-300 ${isHovered ? "scale-105" : "scale-100"
                         }`}
                     >
                       <div className="absolute inset-1 rounded-full bg-zinc-800 shadow-[inset_0_2px_8px_rgba(0,0,0,0.5)]">
@@ -141,7 +145,7 @@ export default function Home() {
 
                 {/* Agent name below orb */}
                 <p
-                  className={`mt-3 sm:mt-4 text-xs sm:text-sm font-medium transition-colors duration-300 ${isHovered ? "text-white" : "text-zinc-400"
+                  className={`mt-2 sm:mt-4 text-[10px] sm:text-sm font-medium transition-colors duration-300 whitespace-nowrap ${isHovered ? "text-white" : "text-zinc-400"
                     }`}
                 >
                   {agent.name}
