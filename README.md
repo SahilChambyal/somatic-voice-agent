@@ -1,36 +1,173 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Auralis — Somatic Voice Intelligence
 
-## Getting Started
+A next-generation voice AI platform featuring three distinct voice agents with emotional intelligence, professional control, and expressive depth. Built with Next.js 16, React 19, and premium animated UI components.
 
-First, run the development server:
+![Auralis](https://img.shields.io/badge/Next.js-16-black?style=flat-square&logo=next.js)
+![React](https://img.shields.io/badge/React-19-blue?style=flat-square&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&logo=typescript)
 
+## ✨ Features
+
+- **Three Voice AI Integrations** — Hume AI, ElevenLabs, and Sesame AI
+- **Premium Animated UI** — WebGL-powered orbs with custom GLSL shaders
+- **3D Interactive Elements** — Spline scenes with mouse-tracking robots
+- **Real-time Transcription** — See what you're saying as you speak
+- **Voice Selection** — Choose from multiple voices (ElevenLabs)
+- **Character Selection** — Pick your AI persona (Sesame)
+- **Smooth Page Transitions** — Ripple effect animations
+- **Volume Control** — Global mute and volume slider
+- **Authentication** — Simple login protection
+
+## 🎭 Voice Agents
+
+### Auralis · Pulse (Hume AI)
+The emotional core. Deeply understands human affect through tone, cadence, and context for emotionally aligned responses.
+
+### Auralis · Forge (ElevenLabs)
+Built for precision and control. Professional-grade voices with selection options:
+- Veda (Default)
+- Rachel
+- Allison
+- Mira
+
+### Auralis · Muse (Sesame AI)
+The expressive engine. Rich, dynamic speech with warmth and personality. Choose between:
+- Miles
+- Maya
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Node.js 18+ 
+- npm, yarn, pnpm, or bun
+
+### Installation
+
+1. Clone the repository:
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/your-username/somatic-voice-agent.git
+cd somatic-voice-agent
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Install dependencies:
+```bash
+npm install
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+3. Set up environment variables:
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Fill in your API keys in `.env.local`:
+```env
+# Authentication
+AUTH_USERNAME=your_username
+AUTH_PASSWORD=your_secure_password
 
-## Learn More
+# Hume AI (https://platform.hume.ai/)
+HUME_API_KEY=your_hume_api_key
+HUME_SECRET_KEY=your_hume_secret_key
+HUME_SYSTEM_PROMPT="Your custom system prompt"  # Optional
+HUME_CONFIG_ID=your_config_id                    # Optional
 
-To learn more about Next.js, take a look at the following resources:
+# ElevenLabs (https://elevenlabs.io/)
+ELEVENLABS_API_KEY=your_elevenlabs_api_key
+ELEVENLABS_AGENT_ID=your_agent_id
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Sesame AI
+SESAME_ID_TOKEN=your_sesame_id_token
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+5. Run the development server:
+```bash
+npm run dev
+```
 
-## Deploy on Vercel
+6. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📁 Project Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+somatic-voice-agent/
+├── app/
+│   ├── api/                    # Backend API routes
+│   │   ├── auth/login/         # Authentication endpoint
+│   │   ├── eleven-labs/        # ElevenLabs signed URL generation
+│   │   └── sesame/             # Sesame AI endpoints
+│   ├── eleven-labs-agent/      # ElevenLabs voice agent page
+│   ├── hume-agent/             # Hume EVI agent page
+│   ├── sesame-agent/           # Sesame AI agent page
+│   ├── layout.tsx              # Root layout
+│   ├── client-layout.tsx       # Client providers wrapper
+│   └── page.tsx                # Home page with agent selection
+├── components/
+│   ├── ui/                     # Reusable UI components
+│   │   ├── orb.tsx             # Animated WebGL orb
+│   │   ├── wavy-background.tsx # Animated wave background
+│   │   ├── gooey-text-morphing.tsx
+│   │   ├── spotlight.tsx       # Dynamic spotlight effect
+│   │   └── splite.tsx          # Spline 3D scene
+│   ├── hume-client.tsx         # Hume voice client
+│   ├── sesame-client.tsx       # Sesame WebRTC client
+│   ├── auth-guard.tsx          # Authentication wrapper
+│   ├── login-form.tsx          # Login UI
+│   └── navbar.tsx              # Navigation with volume control
+└── lib/
+    ├── auth-context.tsx        # Auth state management
+    ├── volume-context.tsx      # Global volume control
+    ├── page-transition.tsx     # Ripple transitions
+    └── utils.ts                # Utility functions
+```
+
+## 🎨 Tech Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **UI**: React 19, Tailwind CSS 4
+- **3D Graphics**: Three.js, React Three Fiber, Spline
+- **Animations**: Framer Motion, Custom GLSL Shaders
+- **Voice SDKs**: 
+  - `@humeai/voice-react`
+  - `@elevenlabs/react`
+  - Custom WebRTC (Sesame)
+- **Language**: TypeScript 5
+
+## 📜 Available Scripts
+
+```bash
+npm run dev      # Start development server
+npm run build    # Build for production
+npm run start    # Start production server
+npm run lint     # Run ESLint
+```
+
+## 🔒 Authentication
+
+The app uses simple username/password authentication. Set your credentials in `.env.local`:
+
+```env
+AUTH_USERNAME=admin
+AUTH_PASSWORD=your_secure_password
+```
+
+Session is stored in localStorage and persists across browser refreshes.
+
+## 📱 Responsive Design
+
+The UI is fully responsive with optimized layouts for:
+- Desktop (full 3D scenes, hover effects)
+- Tablet (adapted spacing)
+- Mobile (touch-friendly, compact orbs)
+
+## 🤝 Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## 📄 License
+
+This project is private and proprietary.
+
+---
+
+Built with ❤️ using Next.js and Voice AI
