@@ -8,15 +8,13 @@ import { SplineScene } from "@/components/ui/splite";
 import { Spotlight } from "@/components/ui/spotlight";
 import { useVolume } from "@/lib/volume-context";
 
-// Voice options configuration - 6 voices from ElevenLabs agent
+// Voice options configuration - 4 voices from ElevenLabs agent
 const voiceOptions = [
     { id: "default", name: "Veda (Default)" },  // Uses the agent's default voice
     { id: "8quEMRkSpwEaWBzHvTLv", name: "Veda" },
     { id: "ROMJ9yK1NAMuu1ggrjDW", name: "Rachel" },
     { id: "1wGbFxmAM3Fgw63G1zZJ", name: "Allison" },
     { id: "ZqvIIuD5aI9JFejebHiH", name: "Mira" },
-    { id: "du9lwz8ZPYY8gsZt7QO5", name: "Sophia" },
-    { id: "4tRn1lSkEn13EVTuqb0g", name: "Serafina" },
 ];
 
 // Web Speech API types for TypeScript
