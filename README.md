@@ -9,7 +9,7 @@
 
 **A next-generation voice AI platform with emotional intelligence, professional control, and expressive depth.**
 
-[Demo](#demo) • [Features](#features) • [Installation](#-local-installation) • [Deployment](#-cloud-deployment) • [Configuration](#-configuration)
+[Demo](#demo) • [Features](#-features) • [Installation](#-local-installation) • [Deployment](#️-cloud-deployment) • [Configuration](#-configuration)
 
 </div>
 
@@ -20,7 +20,7 @@
 **Auralis** is a sophisticated real-time voice AI platform that provides a unified interface to interact with multiple voice AI providers. Each agent has its own unique personality, visual identity, and capabilities — from emotional understanding to professional precision.
 
 The platform features:
-- 🎨 Stunning 3D visualizations with Three.js
+- 🎨 Stunning 3D visualizations with Three.js and custom GLSL shaders
 - 🔊 Real-time voice interactions via WebRTC
 - 🎭 Three distinct AI personalities
 - 🔐 Built-in authentication system
@@ -32,22 +32,26 @@ The platform features:
 
 | Agent | Provider | Description |
 |-------|----------|-------------|
-| **Pulse** | [Hume AI](https://hume.ai) | The emotional core — understands human affect through tone, cadence, and context |
-| **Forge** | [ElevenLabs](https://elevenlabs.io) | Built for precision — customizable, professional-grade voices for enterprise |
-| **Muse** | [Sesame AI](https://sesame.com) | The expressive engine — rich, dynamic speech with warmth and creativity |
+| **Pulse** | [Hume AI](https://hume.ai) | The emotional core — understands human affect through tone, cadence, and context with real-time emotion scoring |
+| **Forge** | [ElevenLabs](https://elevenlabs.io) | Built for precision — customizable, professional-grade voices with multiple voice options (Veda, Rachel, Allison, Mira) |
+| **Muse** | [Sesame AI](https://sesame.com) | The expressive engine — rich, dynamic speech with warmth and creativity. Choose between Miles or Maya characters |
 
 ---
 
 ## ✨ Features
 
 - **🎙️ Multi-Provider Voice AI** — Seamlessly switch between Hume, ElevenLabs, and Sesame AI
-- **🌊 Real-time Visualization** — Animated 3D orbs respond to voice activity
+- **🌊 Real-time Visualization** — Animated 3D WebGL orbs with custom GLSL shaders respond to voice activity
 - **📝 Live Transcription** — See what you're saying in real-time via Web Speech API
+- **😊 Emotion Analysis** — Hume agent displays prosody scores showing detected emotions
+- **🎤 Voice Selection** — Choose from multiple voices in ElevenLabs agent
+- **👤 Character Selection** — Pick Miles or Maya personality in Sesame agent
 - **🔐 Authentication** — Secure access with username/password protection
 - **🎚️ Volume Control** — Global volume management with mute functionality
-- **✨ Page Transitions** — Smooth circular expansion animations
+- **✨ Page Transitions** — Smooth circular ripple expansion animations
 - **📱 Responsive Design** — Works beautifully on desktop and mobile
 - **🎨 Gooey Text Effects** — Morphing text animations on the landing page
+- **🤖 3D Robot Scene** — Interactive Spline 3D robot on agent pages
 
 ---
 
@@ -59,9 +63,9 @@ The platform features:
 | **UI Library** | React 19 |
 | **Language** | TypeScript 5 |
 | **Styling** | Tailwind CSS 4, Framer Motion |
-| **3D Graphics** | Three.js, React Three Fiber, Spline |
+| **3D Graphics** | Three.js, React Three Fiber, Spline, Custom GLSL Shaders |
 | **Voice APIs** | Hume AI, ElevenLabs, Sesame AI |
-| **Real-time** | WebRTC, WebSockets |
+| **Real-time** | WebRTC, WebSockets, Web Speech API |
 
 ---
 
@@ -118,7 +122,7 @@ AUTH_PASSWORD=your_secure_password
 # Get your API keys from: https://platform.hume.ai/
 HUME_API_KEY=your_hume_api_key
 HUME_SECRET_KEY=your_hume_secret_key
-HUME_SYSTEM_PROMPT="Your custom system prompt here"
+HUME_SYSTEM_PROMPT="You are a somatic AI voice agent designed to calm a high-stress executive in real time"
 HUME_CONFIG_ID=optional_config_id
 
 # ===========================================
@@ -383,41 +387,49 @@ somatic-voice-agent/
 ├── app/                          # Next.js App Router
 │   ├── page.tsx                  # Landing page with orbs
 │   ├── layout.tsx                # Root layout
-│   ├── client-layout.tsx         # Client providers
+│   ├── client-layout.tsx         # Client providers (Auth, Volume, Transitions)
 │   ├── globals.css               # Global styles
 │   ├── hume-agent/               # Hume AI agent page
+│   │   └── page.tsx
 │   ├── eleven-labs-agent/        # ElevenLabs agent page
+│   │   └── page.tsx
 │   ├── sesame-agent/             # Sesame AI agent page
+│   │   └── page.tsx
 │   └── api/                      # API routes
-│       ├── auth/                 # Authentication endpoint
-│       ├── eleven-labs/          # ElevenLabs signed URL
-│       └── sesame/               # Sesame WebSocket proxy
+│       ├── auth/login/           # Authentication endpoint
+│       ├── eleven-labs/          # ElevenLabs signed URL generation
+│       └── sesame/               # Sesame auth token proxy
 │
 ├── components/                   # React components
-│   ├── hume-client.tsx           # Hume voice client
-│   ├── sesame-client.tsx         # Sesame WebRTC client
-│   ├── navbar.tsx                # Navigation bar
-│   ├── login-form.tsx            # Auth form
-│   ├── auth-guard.tsx            # Route protection
+│   ├── hume-client.tsx           # Hume voice client with emotion scores
+│   ├── sesame-client.tsx         # Sesame WebRTC client with character selection
+│   ├── navbar.tsx                # Navigation bar with volume control
+│   ├── login-form.tsx            # Authentication form
+│   ├── auth-guard.tsx            # Route protection wrapper
 │   └── ui/                       # UI components
-│       ├── orb.tsx               # 3D orb visualization
-│       ├── gooey-text-morphing.tsx
-│       ├── wavy-background.tsx
-│       ├── spotlight.tsx
-│       └── button.tsx
+│       ├── orb.tsx               # WebGL 3D orb with GLSL shaders
+│       ├── gooey-text-morphing.tsx # Morphing text effect
+│       ├── wavy-background.tsx   # Animated wave canvas background
+│       ├── spotlight.tsx         # Dynamic spotlight effect
+│       ├── splite.tsx            # Spline 3D scene wrapper
+│       └── button.tsx            # Styled button component
 │
 ├── lib/                          # Utilities & contexts
-│   ├── auth-context.tsx          # Auth state
-│   ├── volume-context.tsx        # Volume control
-│   ├── page-transition.tsx       # Page animations
-│   └── utils.ts                  # Helper functions
+│   ├── auth-context.tsx          # Authentication state management
+│   ├── volume-context.tsx        # Global volume control
+│   ├── page-transition.tsx       # Ripple transition animations
+│   └── utils.ts                  # Helper functions (cn)
 │
 ├── public/                       # Static assets
+│   ├── icon.png                  # App icon
+│   └── apple-icon.png            # Apple touch icon
+│
 ├── .env.example                  # Environment template
-├── next.config.ts                # Next.js config
-├── tailwind.config.ts            # Tailwind config
-├── tsconfig.json                 # TypeScript config
-└── package.json                  # Dependencies
+├── next.config.ts                # Next.js configuration
+├── tailwind.config.ts            # Tailwind CSS configuration
+├── tsconfig.json                 # TypeScript configuration
+├── package.json                  # Dependencies & scripts
+└── LICENSE                       # MIT License
 ```
 
 ---
@@ -428,9 +440,9 @@ somatic-voice-agent/
 
 Each agent can be customized by modifying its respective component:
 
-- **Pulse (Hume):** `components/hume-client.tsx`
-- **Forge (ElevenLabs):** `app/eleven-labs-agent/page.tsx`
-- **Muse (Sesame):** `components/sesame-client.tsx`
+- **Pulse (Hume):** `components/hume-client.tsx` — Includes sidebar for voice, model, temperature, and system prompt
+- **Forge (ElevenLabs):** `app/eleven-labs-agent/page.tsx` — Voice selection dropdown
+- **Muse (Sesame):** `components/sesame-client.tsx` — Character toggle (Miles/Maya)
 
 ### Changing Colors
 
@@ -440,16 +452,44 @@ Agent colors are defined in `app/page.tsx`:
 const agents = [
   {
     id: "pulse",
-    colors: ["#2563eb", "#2dd4bf"] as [string, string],
+    name: "Auralis · Pulse",
+    colors: ["#2563eb", "#2dd4bf"] as [string, string], // Blue to Teal
     // ...
   },
-  // ...
+  {
+    id: "forge",
+    name: "Auralis · Forge",
+    colors: ["#9333ea", "#f472b6"] as [string, string], // Purple to Pink
+    // ...
+  },
+  {
+    id: "muse",
+    name: "Auralis · Muse",
+    colors: ["#f97316", "#fbbf24"] as [string, string], // Orange to Yellow
+    // ...
+  },
 ];
 ```
 
 ### Modifying the System Prompt
 
-Set the `HUME_SYSTEM_PROMPT` environment variable to customize the Hume agent's personality.
+Set the `HUME_SYSTEM_PROMPT` environment variable to customize the Hume agent's personality:
+
+```env
+HUME_SYSTEM_PROMPT="You are a friendly AI assistant that helps users with their daily tasks"
+```
+
+### Adding New Voices (ElevenLabs)
+
+Edit the `voiceOptions` array in `app/eleven-labs-agent/page.tsx`:
+
+```typescript
+const voiceOptions = [
+  { id: "default", name: "Default Voice" },
+  { id: "your_voice_id", name: "Your Voice Name" },
+  // Add more voices...
+];
+```
 
 ---
 
@@ -463,13 +503,17 @@ Set the `HUME_SYSTEM_PROMPT` environment variable to customize the Hume agent's 
 | **Connection failed** | Check that all API keys are correctly set in `.env.local` |
 | **Build errors** | Run `npm install` again and ensure Node.js 18+ is installed |
 | **CORS errors** | Ensure API routes are correctly configured for your deployment domain |
+| **WebGL context lost** | The orb component handles this automatically, but refreshing may help |
+| **Speech recognition not working** | Use Chrome or Edge for best Web Speech API support |
 
 ### Browser Support
 
-- ✅ Chrome (recommended)
-- ✅ Edge
-- ✅ Firefox
-- ✅ Safari (limited WebRTC support)
+| Browser | Support |
+|---------|---------|
+| Chrome | ✅ Full support (recommended) |
+| Edge | ✅ Full support |
+| Firefox | ⚠️ Limited (no Web Speech API) |
+| Safari | ⚠️ Limited WebRTC support |
 
 ---
 
@@ -477,10 +521,10 @@ Set the `HUME_SYSTEM_PROMPT` environment variable to customize the Hume agent's 
 
 | Command | Description |
 |---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
+| `npm run dev` | Start development server with hot reload |
+| `npm run build` | Build optimized production bundle |
 | `npm run start` | Start production server |
-| `npm run lint` | Run ESLint |
+| `npm run lint` | Run ESLint for code quality |
 
 ---
 
@@ -493,6 +537,13 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 3. Commit your changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
+
+### Development Guidelines
+
+- Follow the existing code style (TypeScript, functional components)
+- Use semantic commit messages
+- Add comments for complex logic
+- Test on multiple browsers before submitting
 
 ---
 
@@ -509,10 +560,15 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Sesame AI](https://sesame.com) for expressive voice AI
 - [Vercel](https://vercel.com) for hosting and Next.js
 - [Three.js](https://threejs.org) for 3D graphics
+- [Spline](https://spline.design) for 3D scene design
+- [Tailwind CSS](https://tailwindcss.com) for styling
+- [Framer Motion](https://www.framer.com/motion/) for animations
 
 ---
 
 <div align="center">
+
+**Built with ❤️ using Next.js and Voice AI**
 
 [⬆ Back to Top](#️-auralis--somatic-voice-intelligence-platform)
 
